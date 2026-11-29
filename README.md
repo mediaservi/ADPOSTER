@@ -4,7 +4,7 @@
 
 Es software gratuito hecho por afición: sin cuentas, sin servidor propio, sin publicidad y sin cuotas.
 
-**Versión actual: v1.56**
+**Versión actual: v1.57**
 
 
 ## Icono
@@ -182,7 +182,10 @@ Para un stick o TV box con **Android TV o Google TV** (Xiaomi Mi TV Stick, Chrom
 - **Menú de la app:** tecla MENÚ, mantener ATRÁS o ATRÁS tres veces: recargar, volver a dar de alta, arrancar sola al encender, permiso, **modo kiosco total** (la app como pantalla de inicio del aparato) y ajustes. ATRÁS solo nunca la cierra.
 - **Código:** `link/android/` (Java, sin dependencias, Android 5 o posterior). GitHub la compila sola al subir cambios a `beta` (`.github/workflows/link-apk.yml`) y deja el APK en la publicación `link` del repositorio. La firma de serie es pública (`adposter-link-publica.jks`): si se guardan los secretos `LINK_KEYSTORE` (en base64) y `LINK_KS_PASS`, firma con esa otra clave.
 
-## Cambios de la versión actual (v1.56)
+## Cambios de la versión actual (v1.57)
+- **Icono de la app instalada:** ficha oscura a sangre con el isotipo todo lo grande que cabe sin que el móvil lo recorte (del 80 al 85 % del lado; en la versión recortable de Android, lo que cabe en su círculo seguro).
+
+## Cambios de la v1.56
 - **Icono de pestaña:** el isotipo solo, sin placa de fondo, con su color y ocupando toda la extensión (un píxel de margen a 32 px).
 
 ## Cambios de la v1.55
