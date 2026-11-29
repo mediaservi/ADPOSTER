@@ -4,12 +4,12 @@
 
 Es software gratuito hecho por afición: sin cuentas, sin servidor propio, sin publicidad y sin cuotas.
 
-**Versión actual: v1.54**
+**Versión actual: v1.55**
 
 
 ## Icono
 
-Icono de pestaña y de app (noviembre 2026) en el estilo de placa de la familia AVHUB: placa con degradado negro a morado, filete negro y sombra verde, con el isotipo de la app. El logo de la cabecera no cambia.
+Icono de pestaña y de app: el isotipo original de la app, con su color. El icono en estilo de placa de noviembre de 2026 se retiró el 29-11-2026 por decisión de Josep.
 
 ## Cómo funciona
 
@@ -182,7 +182,10 @@ Para un stick o TV box con **Android TV o Google TV** (Xiaomi Mi TV Stick, Chrom
 - **Menú de la app:** tecla MENÚ, mantener ATRÁS o ATRÁS tres veces: recargar, volver a dar de alta, arrancar sola al encender, permiso, **modo kiosco total** (la app como pantalla de inicio del aparato) y ajustes. ATRÁS solo nunca la cierra.
 - **Código:** `link/android/` (Java, sin dependencias, Android 5 o posterior). GitHub la compila sola al subir cambios a `beta` (`.github/workflows/link-apk.yml`) y deja el APK en la publicación `link` del repositorio. La firma de serie es pública (`adposter-link-publica.jks`): si se guardan los secretos `LINK_KEYSTORE` (en base64) y `LINK_KS_PASS`, firma con esa otra clave.
 
-## Cambios de la versión actual (v1.54)
+## Cambios de la versión actual (v1.55)
+- **Icono de pestaña y de app:** vuelve el isotipo original con su color. Se retira el icono en estilo de placa de noviembre.
+
+## Cambios de la v1.54
 - **Descarga de ADPOSTER LINK sin redirección automática:** `/link/apk` ya no salta sola a la descarga (es el patrón que usan las webs peligrosas y la protección de Chrome lo marcaba); ahora es una página con el botón **Descargar ADPOSTER LINK**, y el APK está en la propia web (`/link/adposter-link.apk`). La ayuda y la página `/link` cuentan el paso nuevo.
 - Al cambiar la app (`link/android/`), además de la publicación `link` que compila GitHub, hay que copiar el APK nuevo a `link/adposter-link.apk`.
 - Caché nueva de la app (`adposter-v49`).
