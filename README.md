@@ -4,7 +4,7 @@
 
 Es software gratuito hecho por afición: sin cuentas, sin servidor propio, sin publicidad y sin cuotas.
 
-**Versión actual: v1.57**
+**Versión actual: v1.58**
 
 
 ## Icono
@@ -182,7 +182,12 @@ Para un stick o TV box con **Android TV o Google TV** (Xiaomi Mi TV Stick, Chrom
 - **Menú de la app:** tecla MENÚ, mantener ATRÁS o ATRÁS tres veces: recargar, volver a dar de alta, arrancar sola al encender, permiso, **modo kiosco total** (la app como pantalla de inicio del aparato) y ajustes. ATRÁS solo nunca la cierra.
 - **Código:** `link/android/` (Java, sin dependencias, Android 5 o posterior). GitHub la compila sola al subir cambios a `beta` (`.github/workflows/link-apk.yml`) y deja el APK en la publicación `link` del repositorio. La firma de serie es pública (`adposter-link-publica.jks`): si se guardan los secretos `LINK_KEYSTORE` (en base64) y `LINK_KS_PASS`, firma con esa otra clave.
 
-## Cambios de la versión actual (v1.57)
+## Cambios de la versión actual (v1.58)
+- **Contador de visitas anónimo y sin cookies**, el mismo de la portada de AVHUB: al abrir ADPOSTER en su dirección publicada manda al panel solo el sitio, la página, las etiquetas utm del enlace y el dominio de procedencia. Sin cookies, sin identificadores, sin guardar nada en el navegador; respeta «Do Not Track» y «Global Privacy Control»; no cuenta en beta, en local ni dentro de un marco. Las pantallas que reproducen carteles (`/p/`, `/cine/`, `/klub/`, `/foto/`) no cuentan. Va en `credito.js`, común a todas las apps.
+- **Aviso legal y PRIVACY.md al día:** ya no dicen «sin analítica», sino que solo se cuentan las visitas de forma anónima (es/en/ca).
+- Caché nueva `adposter-v53`.
+
+## Cambios de la v1.57
 - **Icono de la app instalada:** ficha oscura a sangre con el isotipo todo lo grande que cabe sin que el móvil lo recorte (del 80 al 85 % del lado; en la versión recortable de Android, lo que cabe en su círculo seguro).
 
 ## Cambios de la v1.56
