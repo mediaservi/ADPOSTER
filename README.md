@@ -4,7 +4,7 @@
 
 Es software gratuito hecho por afición: sin cuentas, sin servidor propio, sin publicidad y sin cuotas.
 
-**Versión actual: v1.58**
+**Versión actual: v1.59**
 
 
 ## Icono
@@ -182,7 +182,12 @@ Para un stick o TV box con **Android TV o Google TV** (Xiaomi Mi TV Stick, Chrom
 - **Menú de la app:** tecla MENÚ, mantener ATRÁS o ATRÁS tres veces: recargar, volver a dar de alta, arrancar sola al encender, permiso, **modo kiosco total** (la app como pantalla de inicio del aparato) y ajustes. ATRÁS solo nunca la cierra.
 - **Código:** `link/android/` (Java, sin dependencias, Android 5 o posterior). GitHub la compila sola al subir cambios a `beta` (`.github/workflows/link-apk.yml`) y deja el APK en la publicación `link` del repositorio. La firma de serie es pública (`adposter-link-publica.jks`): si se guardan los secretos `LINK_KEYSTORE` (en base64) y `LINK_KS_PASS`, firma con esa otra clave.
 
-## Cambios de la versión actual (v1.58)
+## Cambios de la versión actual (v1.59)
+- **Luces y colores, explicados:** apartado nuevo en la guía «?» con una leyenda visual de cada luz: la de la barra de estado (verde publicado, ámbar sin enviar, azul llegando o mensaje, rojo si alguna pantalla no confirma), la de cada pantalla (en línea, en negro o fuera de horario, emergencia, sin conexión) y los símbolos del calendario y de la tira de escenas (cerrado, escenas con hora, ⏰). En es/en/ca.
+- **La luz de la barra de estado se explica sola:** al pasar por encima dice qué significa su color y, al tocarla (o con Intro desde el teclado), abre esa leyenda.
+- Caché nueva `adposter-v54`.
+
+## Cambios de la v1.58
 - **Contador de visitas anónimo y sin cookies**, el mismo de la portada de AVHUB: al abrir ADPOSTER en su dirección publicada manda al panel solo el sitio, la página, las etiquetas utm del enlace y el dominio de procedencia. Sin cookies, sin identificadores, sin guardar nada en el navegador; respeta «Do Not Track» y «Global Privacy Control»; no cuenta en beta, en local ni dentro de un marco. Las pantallas que reproducen carteles (`/p/`, `/cine/`, `/klub/`, `/foto/`) no cuentan. Va en `credito.js`, común a todas las apps.
 - **Aviso legal y PRIVACY.md al día:** ya no dicen «sin analítica», sino que solo se cuentan las visitas de forma anónima (es/en/ca).
 - Caché nueva `adposter-v53`.
@@ -676,7 +681,7 @@ Sigue de la v0.1:
 
 ---
 
-*ADPOSTER v1.51 2026 es un proyecto hecho con ⚙ by [mediaservi.com](https://mediaservi.com)*
+*ADPOSTER v1.59 2026 es un proyecto hecho con ⚙ by [mediaservi.com](https://mediaservi.com)*
 
 ## Aviso
 

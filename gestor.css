@@ -831,3 +831,22 @@ dialog.adm.sim-tv { width: min(760px, calc(100vw - 24px)); }
 .sim-tele iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
 .sim-tv .fila.giro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .ay-c a { color: #ffb000; }   /* v1.53 · enlaces de la ayuda en ámbar */
+/* v1.59 · leyenda de luces y colores (guía) y luz del estado tocable */
+.estado > i[data-a] { cursor: pointer; position: relative; }
+.estado > i[data-a]::after { content: ''; position: absolute; inset: -9px; }
+.estado > i[data-a]:focus-visible { outline: 2px solid #ffb000; outline-offset: 3px; }
+.ay-c .ly-t { margin: 10px 0 6px; font: 400 .8em 'Share Tech Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: #ffb000; }
+.ay-c .ly-t:first-child { margin-top: 0; }
+.ay-c .ly-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); gap: 6px; margin-bottom: 4px; }
+.ay-c .ly { display: flex; align-items: center; gap: .7em; min-width: 0; padding: 7px 10px; border-radius: 6px; background: linear-gradient(180deg, #17171a, #101013); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 0 #000; line-height: 1.3; overflow-wrap: anywhere; }
+.ay-c .ly i { flex: none; width: .8em; height: .8em; border-radius: 50%; }
+.ay-c .ly-v { background: #00ff04; box-shadow: 0 0 8px rgba(0, 255, 4, .8); }
+.ay-c .ly-a { background: #ffb000; box-shadow: 0 0 8px rgba(255, 176, 0, .9); }
+.ay-c .ly-z { background: #4a93f5; box-shadow: 0 0 8px rgba(74, 147, 245, .9); }
+.ay-c .ly-r, .ay-c .ly-e { background: #ff3b2f; box-shadow: 0 0 8px #ff3b2f; }
+.ay-c .ly-n { background: #7a1810; box-shadow: inset 0 1px 2px #000; }
+.ay-c .ly-k { border-radius: 2px !important; width: 1.4em !important; background: repeating-linear-gradient(135deg, #000 0 3px, #444 3px 6px); }
+.ay-c .ly-h { border-radius: 2px !important; width: 1.4em !important; background: rgba(56, 198, 255, .5); border-left: 3px solid #38c6ff; }
+.ay-c .ly i.ly-rel { width: auto; height: auto; border-radius: 0; font-style: normal; line-height: 1; }
+.ay-c .ly-p { margin: 8px 0 0; color: #9aa0a6; font-size: .92em; }
+.ay-c .ly > span { min-width: 0; flex: 1 1 auto; }
