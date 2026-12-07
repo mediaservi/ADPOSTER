@@ -1,0 +1,88 @@
+# ADPOSTER LINK · compila la app de Android TV y la deja en la publicación «link» del repositorio:
+# https://github.com/mediaservi/adposter/releases/download/link/adposter-link.apk
+# v1.67 · se firma con la clave privada de los secretos ADPLINK_*; sin ellos, falla con un aviso claro.
+name: ADPOSTER LINK (APK)
+on:
+  push:
+    branches: [beta]
+    paths: ['link/android/**', '.github/workflows/link-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      # v1.67 · firma privada: la clave llega SOLO por los secretos de GitHub. Sin ellos, el workflow se para:
+      # no se firma con la clave antigua ni con una de depuración. Los secretos van por variables de entorno y nunca se imprimen.
+      - name: Comprobar los secretos de firma
+        env:
+          ADPLINK_KEYSTORE_B64: ${{ secrets.ADPLINK_KEYSTORE_B64 }}
+          ADPLINK_STORE_PASS: ${{ secrets.ADPLINK_STORE_PASS }}
+          ADPLINK_KEY_ALIAS: ${{ secrets.ADPLINK_KEY_ALIAS }}
+          ADPLINK_KEY_PASS: ${{ secrets.ADPLINK_KEY_PASS }}
+        run: |
+          falta=""
+          for v in ADPLINK_KEYSTORE_B64 ADPLINK_STORE_PASS ADPLINK_KEY_ALIAS ADPLINK_KEY_PASS; do
+            if [ -z "${!v}" ]; then falta="$falta $v"; fi
+          done
+          if [ -n "$falta" ]; then
+            msg="ADPOSTER LINK no se ha compilado: faltan los secretos de firma:$falta. Créalos en GitHub › Settings › Secrets and variables › Actions."
+            echo "::error title=Falta la clave de firma::$msg"
+            echo "$msg" > compilacion.log
+            exit 1
+          fi
+          echo "Secretos de firma presentes (los cuatro)."
+      - name: Preparar la clave (archivo temporal fuera del repositorio)
+        env:
+          ADPLINK_KEYSTORE_B64: ${{ secrets.ADPLINK_KEYSTORE_B64 }}
+          ADPLINK_STORE_PASS: ${{ secrets.ADPLINK_STORE_PASS }}
+          ADPLINK_KEY_ALIAS: ${{ secrets.ADPLINK_KEY_ALIAS }}
+        run: |
+          umask 077
+          ks="$RUNNER_TEMP/adplink-firma.jks"
+          if ! printf '%s' "$ADPLINK_KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$ks" 2>/dev/null || [ ! -s "$ks" ]; then
+            msg="ADPOSTER LINK no se ha compilado: el secreto ADPLINK_KEYSTORE_B64 no es un base64 válido. Vuelve a copiarlo."
+            echo "::error title=Clave de firma no válida::$msg"; echo "$msg" > compilacion.log; rm -f "$ks"; exit 1
+          fi
+          if ! keytool -list -keystore "$ks" -storepass:env ADPLINK_STORE_PASS -alias "$ADPLINK_KEY_ALIAS" > /dev/null 2>&1; then
+            msg="ADPOSTER LINK no se ha compilado: la clave no se abre con ADPLINK_STORE_PASS o no tiene el alias de ADPLINK_KEY_ALIAS. Revisa los secretos."
+            echo "::error title=Clave de firma no válida::$msg"; echo "$msg" > compilacion.log; rm -f "$ks"; exit 1
+          fi
+          echo "Huella SHA-256 del certificado (pública, sirve para comprobar que el APK lleva la clave buena):"
+          keytool -list -v -keystore "$ks" -storepass:env ADPLINK_STORE_PASS -alias "$ADPLINK_KEY_ALIAS" 2>/dev/null | grep -i 'SHA256:' || true
+          echo "ADPLINK_KEYSTORE=$ks" >> "$GITHUB_ENV"
+      - name: Compilar
+        env:
+          ADPLINK_STORE_PASS: ${{ secrets.ADPLINK_STORE_PASS }}
+          ADPLINK_KEY_ALIAS: ${{ secrets.ADPLINK_KEY_ALIAS }}
+          ADPLINK_KEY_PASS: ${{ secrets.ADPLINK_KEY_PASS }}
+        run: |
+          set -o pipefail
+          echo "sdk.dir=$ANDROID_HOME" > link/android/local.properties
+          gradle -p link/android assembleRelease --no-daemon 2>&1 | tee compilacion.log
+          cp link/android/app/build/outputs/apk/release/app-release.apk adposter-link.apk
+      - name: Borrar la clave del runner
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/adplink-firma.jks"
+          echo "Clave temporal borrada."
+      - uses: actions/upload-artifact@v4
+        with: { name: adposter-link, path: adposter-link.apk }
+      - name: Publicar en «link»
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view link >/dev/null 2>&1 || gh release create link --title "ADPOSTER LINK" --notes "App de Android TV de ADPOSTER: abre el reproductor a pantalla completa y arranca sola al encender. Instrucciones: https://adposter.mediaservi.com/link/" --latest=false
+          gh release upload link adposter-link.apk --clobber
+      - name: Si falla, deja el registro en «link» (compilacion.log)
+        if: failure()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view link >/dev/null 2>&1 || gh release create link --title "ADPOSTER LINK" --notes "App de Android TV de ADPOSTER." --latest=false
+          tail -c 200000 compilacion.log > compilacion-error.log || echo "sin registro" > compilacion-error.log
+          gh release upload link compilacion-error.log --clobber

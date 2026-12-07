@@ -1,0 +1,47 @@
+/* ADPOSTER · CORTINA, estudio para cortinas de LEDs (v1.60) · estilo RACK DIGITAL de la familia AVHUB · GPL-3.0 · mediaservi.com */
+.co-tit { font: 900 clamp(15px, 2.4vh, 22px)/1 Inter, system-ui, sans-serif; letter-spacing: .32em; color: var(--ambar); text-shadow: 0 0 10px rgba(255, 176, 0, .45); padding: 4px 10px 4px 14px; border: 1px solid #5a3d00; border-radius: 6px; background: #0b0a06; box-shadow: inset 0 2px 6px #000; }
+.co-consola { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, .95fr); gap: clamp(8px, 1vw, 14px); padding: clamp(8px, 1.2vh, 14px) clamp(10px, 1.4vw, 22px); }
+.co-consola > * { min-width: 0; min-height: 0; }
+.co-scr { flex: 1; min-height: 240px; display: flex; align-items: center; justify-content: center; border-radius: 9px; background: #050607; box-shadow: inset 0 2px 10px #000; }
+.co-scr canvas { display: block; }
+.co-bar { flex: none; height: 4px; border-radius: 2px; background: var(--hundido); overflow: hidden; }
+.co-bar i { display: block; height: 100%; width: 0; background: var(--ambar); }
+.zona h2 .cuenta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.co-modo { flex: 1; display: flex; gap: 6px; min-width: 0; } .co-modo .tecla { flex: 1; min-width: 0; white-space: normal; line-height: 1.1; }
+.co-des, .co-sel { flex-wrap: wrap; gap: 6px 14px; }
+.co-des label, .co-sel label { display: flex; align-items: center; gap: 6px; color: var(--gris); min-width: 0; }
+.co-sel label { flex: 1 1 200px; } .co-sel select, .co-sel input { flex: 1; min-width: 0; }
+.co-des input[type=range] { accent-color: var(--ambar); width: clamp(80px, 8vw, 130px); }
+.cortina select, .cortina input[type=number], .co-txt { min-height: var(--alto); background: var(--hundido); color: var(--txt); border: 1px solid var(--linea); border-radius: 6px; padding: 0 8px; box-shadow: inset 0 2px 4px #000; font: inherit; }
+.cortina input[type=number] { width: 4.6em; flex: none !important; }
+.co-info { flex: 2; color: var(--gris); font: 400 .9em 'Share Tech Mono', monospace; min-width: 0; }
+#co-tabs .tecla { justify-content: flex-start; }
+.co-clips { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.co-clip { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 5px 8px; border: 1px solid var(--linea); border-radius: 8px; background: var(--hundido); cursor: pointer; }
+.co-clip.act { box-shadow: 0 0 0 2px var(--ambar); }
+.co-clip canvas { image-rendering: pixelated; background: #000; border-radius: 2px; justify-self: center; }
+.co-cn b { display: block; font-weight: 700; } .co-cn em { font: 400 .78em 'Share Tech Mono', monospace; font-style: normal; color: #1a1205; background: var(--ambar); border-radius: 3px; padding: 0 4px; }
+.co-cn small { display: block; color: var(--gris); font: 400 .82em 'Share Tech Mono', monospace; overflow-wrap: anywhere; }
+.co-seg { display: flex; align-items: center; gap: 4px; color: var(--gris); }
+.co-sw { width: var(--alto); padding: 0; flex: none; }
+.co-ok { color: var(--ambar); font: 400 .9em 'Share Tech Mono', monospace; }
+.nota { margin: 0; color: var(--gris); font-size: .9em; }
+.co-gif { display: flex; gap: 12px; align-items: center; }
+.co-gif img { width: 64px; height: auto; image-rendering: pixelated; background: #000; border-radius: 3px; }
+.co-kb { font: 400 1.25em 'Share Tech Mono', monospace; } .co-kb.ok { color: #46e27a; } .co-kb.mal { color: #ff6a5a; }
+.co-file { flex: none; display: block; padding: 10px; border: 1px dashed #4b4b51; border-radius: 8px; text-align: center; color: var(--gris); cursor: pointer; }
+.co-file input { display: none; }
+.co-txt { width: 100%; padding: 6px 8px; }
+textarea.co-txt { min-height: 4.6em; resize: vertical; font-size: .88em; line-height: 1.35; }
+@media (max-width: 1100px) { body.cortina { height: auto; min-height: 100dvh; overflow: auto; } .co-consola { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .co-der { grid-column: 1 / -1; } .zona { overflow: visible; } }
+@media (max-width: 700px) { .co-consola { grid-template-columns: minmax(0, 1fr); } .co-scr { min-height: 58vh; } }
+.cortina .pie, .cortina .pie * { white-space: normal !important; overflow-wrap: anywhere; }
+#co-mkgif { flex: 1 1 140px; white-space: normal; line-height: 1.1; }
+/* v1.65 · escritorio pequeño (1024×768): sin desplazamiento de página; vista previa a la izquierda y, a la derecha, modelo y GIF con desplazamiento propio */
+@media (min-width: 901px) and (max-width: 1100px) {
+  body.cortina { height: 100dvh; min-height: 0; overflow: hidden; }
+  .co-consola { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .co-ver { grid-row: 1 / span 2; }
+  .co-mid, .co-der { grid-column: 2; }
+  .cortina .zona { overflow: auto; }
+}

@@ -1,0 +1,4 @@
+# v1.67 · claves de firma de ADPOSTER LINK: nunca en el repositorio (van en los secretos de GitHub)
+*.jks
+*.keystore
+keystore.properties

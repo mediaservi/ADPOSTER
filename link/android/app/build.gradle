@@ -1,0 +1,43 @@
+// ADPOSTER LINK · app de Android TV que abre el reproductor de ADPOSTER a pantalla completa y arranca sola al encender · GPL-3.0 · mediaservi.com
+plugins { id 'com.android.application' }
+
+// v1.67 · ¿están la clave y sus tres datos? Sin ellos no se firma nada: ni con la clave antigua ni con una de depuración.
+def firmaLista() {
+    def ks = System.getenv('ADPLINK_KEYSTORE')
+    return ks && new File(ks).isFile() && System.getenv('ADPLINK_STORE_PASS') && System.getenv('ADPLINK_KEY_ALIAS') && System.getenv('ADPLINK_KEY_PASS')
+}
+android {
+    namespace 'com.mediaservi.adposterlink'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.mediaservi.adposterlink'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    // v1.67 · firma privada: la clave NO está en el repositorio. Llega por los secretos de GitHub;
+    // el workflow la deja en un archivo temporal fuera del repo y pasa su ruta y contraseñas por variables de entorno.
+    signingConfigs {
+        firma {
+            if (firmaLista()) {
+                storeFile file(System.getenv('ADPLINK_KEYSTORE'))
+                storePassword System.getenv('ADPLINK_STORE_PASS')
+                keyAlias System.getenv('ADPLINK_KEY_ALIAS')
+                keyPassword System.getenv('ADPLINK_KEY_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.firma }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+// v1.67 · cualquier tarea de release sin la clave privada se para con un mensaje claro (nunca sale un APK firmado con otra clave)
+gradle.taskGraph.whenReady { grafo ->
+    if (grafo.allTasks.any { it.name.toLowerCase().contains('release') } && !firmaLista()) {
+        throw new GradleException('ADPOSTER LINK: falta la clave de firma. Hacen falta ADPLINK_KEYSTORE (ruta al .jks) y ADPLINK_STORE_PASS, ADPLINK_KEY_ALIAS y ADPLINK_KEY_PASS.')
+    }
+}

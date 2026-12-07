@@ -1,0 +1,10 @@
+# ADPOSTER · adposter.mediaservi.com
+# Los reproductores y la página del público no se indexan (llevan además noindex).
+User-agent: *
+Disallow: /p/
+Disallow: /tv/
+Disallow: /cine/
+Disallow: /klub/
+Disallow: /elige/
+
+Sitemap: https://adposter.mediaservi.com/sitemap.xml
