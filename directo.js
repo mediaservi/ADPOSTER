@@ -12,6 +12,11 @@
    v1.66 · paso del protocolo antiguo al nuevo (hasta TRANSICION): ADDIRECTO.viejos(canal) escucha en la raíz antigua, en claro, los estados
      retenidos de las pantallas que aún llevan el código anterior y les manda SOLO «recarga» (al recargar cogen la versión nueva) y borra su
      estado antiguo del repetidor. No obedece nada de lo que llega en claro ni publica ninguna otra orden.
+   v1.70 · sin repeticiones: dentro de lo cifrado va {$: 2, d: datos, t: hora, s: emisor, n: número}. Se descarta lo ya visto (emisor y número),
+     lo que es más viejo que lo último de ese tema y, en las órdenes del gestor, lo que tiene más de 15 minutos respecto a lo último que se ha visto
+     del gestor (sin depender del reloj del aparato). Se recuerda en el aparato, así que una orden grabada y repetida tampoco vale tras recargar.
+     Lo cifrado sin ese sobre (v1.66–v1.69) solo se acepta en temas de estado, hasta TRANSICION; nunca en órdenes ni emergencias.
+   v1.70 · la escucha en claro de la transición solo la hace el gestor, y solo hasta comprobar una vez que el canal no tiene pantallas antiguas.
    Licencia GPL-3.0 · mediaservi.com */
 (function () {
   'use strict';
@@ -40,7 +45,7 @@
           if (t === 2) { if (body[1] !== 0) { try { w.close(); } catch (x) {} return; } clearTimeout(to); up = true; var k = 1; (o.temas || []).forEach(function (s) { w.send(pkt(0x82, [0, k++].concat(str(raiz + s), [0]))); });
             clearInterval(ping); ping = setInterval(function () { try { w.send(new Uint8Array([0xC0, 0])); } catch (x) {} }, 20000); var q = cola; cola = []; q.forEach(function (p) { pub(p[0], p[1], p[2]); }); avisa(true); }
           else if (t === 3) { var tl = body[0] << 8 | body[1], tema = td.decode(body.subarray(2, 2 + tl)); if (tema.indexOf(raiz) === 0 && o.alMensaje) (function (tm, cu, ret) {   /* en orden de llegada, aunque descifrar sea asíncrono */
-              ent = ent.then(function () { return C.descifra(tm, cu); }).then(function (dat) { if (dat && !muerto) { try { o.alMensaje(tm, dat, ret); } catch (x) { console.warn(x); } } }, function () {}); })(tema.slice(raiz.length), body.subarray(2 + tl), !!(h0 & 1)); }
+              ent = ent.then(function () { return C.descifra(tm, cu, ret); }).then(function (dat) { if (dat && !muerto) { try { o.alMensaje(tm, dat, ret); } catch (x) { console.warn(x); } } }, function () {}); })(tema.slice(raiz.length), body.subarray(2 + tl), !!(h0 & 1)); }
         }
       };
       w.onclose = function () { clearTimeout(to); if (ws !== w) return; clearInterval(ping); var era = up; up = false; if (era) avisa(false); else n++; if (!muerto) rt = setTimeout(abre, era ? 1500 : 2500); };
@@ -55,35 +60,58 @@
     return { pub: pub, borra: borra, valido: true, get up() { return up; }, cierra: function () { muerto = true; clearTimeout(rt); clearInterval(ping); try { ws && ws.close(); } catch (e) {} } };
   }
   /* protocolo v2: raíz con la huella del código y mensajes cifrados y firmados (12 bytes de vector inicial + texto cifrado con su etiqueta de 16) */
+  /* v1.70 · memoria contra repeticiones (por canal): m = lo último visto del gestor, u = lo último de cada tema, k = emisor:número ya vistos */
+  var VENTANA = 15 * 60000, HOLGURA = 60000, MANDO = /^(orden\/|emergencia$|turno$|pedidos$|datos$|m\/)/, ESTADO = /^(estado\/|menu\/|datos$|m\/|turno$|pedidos$)/;
+  function memoria(raiz, efimera) {
+    var cl = 'adposter:rx:' + raiz.slice(12, 28), R = { m: 0, u: {}, k: {} }, tg = 0;
+    if (!efimera) try { var x = JSON.parse(localStorage.getItem(cl) || 'null'); if (x && typeof x === 'object') R = { m: +x.m || 0, u: x.u && typeof x.u === 'object' ? x.u : {}, k: x.k && typeof x.k === 'object' ? x.k : {} }; } catch (e) {}
+    var poda = function (o, n) { var l = Object.keys(o); if (l.length <= n) return; l.sort(function (a, b) { return o[a] - o[b]; }).slice(0, l.length - n).forEach(function (q) { delete o[q]; }); };
+    var guarda = function () { if (efimera || tg) return; tg = setTimeout(function () { tg = 0; poda(R.k, 400); poda(R.u, 300); try { localStorage.setItem(cl, JSON.stringify(R)); } catch (e) {} }, 1500); };
+    return function (tema, x, ret) {
+      if (!x || typeof x !== 'object') return null;
+      if (efimera) return x.$ === 2 ? x.d : x;                                      /* alta: canal de paso, cada sesión con su propio secreto */
+      if (x.$ !== 2) return ESTADO.test(tema) && Date.now() < TRANSICION ? x : null;  /* sin sobre (v1.66–v1.69): solo estado y hasta el fin de la transición */
+      var t = +x.t, n = +x.n, s = x.s; if (!(t > 0) || !(n > 0) || typeof s !== 'string' || !/^[0-9a-f]{12}$/.test(s)) return null;
+      var k = s + ':' + n, u = +R.u[tema] || 0, mando = MANDO.test(tema);
+      if (ret) { if (t < u) return null; }                                            /* retenido: vale el último de su tema (también el mismo otra vez, al reconectar) */
+      else if (R.k[k] || (!/^pide\//.test(tema) && t < u - HOLGURA) || (mando && t < R.m - VENTANA)) return null;
+      R.k[k] = t; if (t > u) R.u[tema] = t; if (mando && t > R.m) R.m = t; guarda(); return x.d;
+    };
+  }
   function seguro(canal) {
-    var raiz = '';
-    return crypto.subtle.digest('SHA-256', te.encode('adposter:tema:' + canal)).then(function (h) { raiz = 'adposter/v2/' + hex(h).slice(0, 32) + '/';
+    var raiz = '', efimera = /^alta/.test(canal) && canal.length <= 10, sid = hex(crypto.getRandomValues(new Uint8Array(6))), num = 0, filtra = null;
+    return crypto.subtle.digest('SHA-256', te.encode('adposter:tema:' + canal)).then(function (h) { raiz = 'adposter/v2/' + hex(h).slice(0, 32) + '/'; filtra = memoria(raiz, efimera);
       return crypto.subtle.digest('SHA-256', te.encode('adposter:clave:' + canal)); }).then(function (k) { return crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['encrypt', 'decrypt']); }).then(function (K) {
       return { raiz: raiz,
-        cifra: function (tema, datos) { var iv = crypto.getRandomValues(new Uint8Array(12)); return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: te.encode(tema) }, K, te.encode(JSON.stringify(datos))).then(function (c) { var r = new Uint8Array(12 + c.byteLength); r.set(iv); r.set(new Uint8Array(c), 12); return Array.prototype.slice.call(r); }); },
-        descifra: function (tema, b) { if (b.length < 29) return Promise.resolve(null); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: te.encode(tema) }, K, b.subarray(12)).then(function (p) { try { return JSON.parse(td.decode(p)); } catch (x) { return null; } }, function () { return null; }); } }; });
+        cifra: function (tema, datos) { var iv = crypto.getRandomValues(new Uint8Array(12)); return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: te.encode(tema) }, K, te.encode(JSON.stringify({ $: 2, d: datos, t: Date.now(), s: sid, n: ++num }))).then(function (c) { var r = new Uint8Array(12 + c.byteLength); r.set(iv); r.set(new Uint8Array(c), 12); return Array.prototype.slice.call(r); }); },
+        descifra: function (tema, b, ret) { if (b.length < 29) return Promise.resolve(null); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: te.encode(tema) }, K, b.subarray(12)).then(function (p) { var x = null; try { x = JSON.parse(td.decode(p)); } catch (e) { return null; } return filtra(tema, x, !!ret); }, function () { return null; }); } }; });
   }
   function conecta(canal, o) {
     o = o || {}; if (!canalOk(canal) || typeof WebSocket === 'undefined' || !window.crypto || !crypto.subtle) return nulo();
     var c = cliente(seguro(canal), o); c.canal = canal; return c;
   }
   /* transición (v1.66): avisa a las pantallas que siguen con el protocolo antiguo para que recarguen. Ver la cabecera */
+  /* v1.70 · canales ya comprobados sin pantallas antiguas (o creados con la v1.66 o posterior): no se vuelve a escuchar en claro */
+  var LIMPIOS = 'adposter:viejos-ok', huella = function (c) { var h = 2166136261; for (var i = 0; i < c.length; i++) { h ^= c.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
+  var limpios = function () { try { var l = JSON.parse(localStorage.getItem(LIMPIOS) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+  function sinViejos(canal) { if (!canalOk(canal)) return; var l = limpios(), h = huella(canal); if (l.indexOf(h) < 0) { l.push(h); try { localStorage.setItem(LIMPIOS, JSON.stringify(l.slice(-20))); } catch (e) {} } }
   function viejos(canal) {
-    if (!canalOk(canal) || typeof WebSocket === 'undefined' || Date.now() > TRANSICION) return { cierra: function () {} };
-    var visto = {}, n = 0, cl = null, claro = { raiz: 'adposter/' + canal + '/',
+    if (!canalOk(canal) || typeof WebSocket === 'undefined' || Date.now() > TRANSICION || limpios().indexOf(huella(canal)) >= 0) return { cierra: function () {} };
+    var visto = {}, n = 0, cl = null, fin = 0, claro = { raiz: 'adposter/' + canal + '/',
       cifra: function (tema, datos) { return Promise.resolve(Array.prototype.slice.call(te.encode(JSON.stringify(datos)))); },
       descifra: function (tema, b) { if (!b.length) return Promise.resolve(null); try { var d = JSON.parse(td.decode(b)); return Promise.resolve(d && typeof d === 'object' ? d : null); } catch (x) { return Promise.resolve(null); } } };
-    cl = cliente(Promise.resolve(claro), { temas: ['estado/+'], alMensaje: function (tema, d) {
+    cl = cliente(Promise.resolve(claro), { temas: ['estado/+'], alCambiar: function (v) { if (v && !fin) fin = setTimeout(function () { if (!n) { sinViejos(canal); cl.cierra(); } }, 90000); }, alMensaje: function (tema, d) {
       var id = tema.slice(7); if (!/^[a-z0-9]{1,16}$/i.test(id) || Date.now() > TRANSICION) return;   /* de lo que llega en claro solo se usa el nombre del display */
       if (visto[id] && Date.now() - visto[id] < 120000) return; if (!visto[id] && ++n > 200) return; visto[id] = Date.now();
       cl.pub('orden/d/' + id, { t: 'recarga' }, false); cl.borra('estado/' + id); } });
-    return { cierra: function () { cl.cierra(); } };
+    /* los estados antiguos están retenidos en el repetidor: si a los 90 s de conectar no ha aparecido ninguno, el canal queda limpio y se deja de escuchar */
+    return { cierra: function () { clearTimeout(fin); cl.cierra(); } };
   }
   /* canal del público: se deriva del canal de la instalación con una huella de un solo sentido. Quien escanea el QR recibe solo este código:
      con él puede pedir una de las listas marcadas como «elegible por el público», y nada más (ni avisos, ni apagar, ni el resto de órdenes). */
   function publico(canal) { if (!canalOk(canal) || !window.crypto || !crypto.subtle) return Promise.resolve('');
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode('adposter:publico:' + canal)).then(function (b) { return 'p' + Array.prototype.map.call(new Uint8Array(b).subarray(0, 12), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }, function () { return ''; }); }
-  window.ADDIRECTO = { conecta: conecta, viejos: viejos, canalOk: canalOk, publico: publico, canalNuevo: function () { var s = ''; try { s = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function (x) { return (x % 36).toString(36); }).join(''); } catch (e) {} while (s.length < 16) s += Math.random().toString(36).slice(2); return s.slice(0, 16); }   /* v1.66 · el código es la clave del directo: azar del sistema */ };
+  window.ADDIRECTO = { conecta: conecta, viejos: viejos, sinViejos: sinViejos, canalOk: canalOk, publico: publico, canalNuevo: function () { var s = ''; try { s = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function (x) { return (x % 36).toString(36); }).join(''); } catch (e) {} while (s.length < 16) s += Math.random().toString(36).slice(2); return s.slice(0, 16); }   /* v1.66 · el código es la clave del directo: azar del sistema */ };
 })();
 /* Orígenes permitidos: la propia web, los dominios de mediaservi (por https), los fijos y los que el dueño añade desde el gestor
    o llegan con el alta cifrada de una pantalla (adposter:origenes). Uso: ADORIGEN.permitido(url) → true/false · ADORIGEN.anade(url) · ADORIGEN.lista() */

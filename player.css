@@ -182,3 +182,16 @@ body.ap.px1 #escena { contain: strict; }
 .panel .fila.giro { flex-wrap: wrap; }
 .panel .fila.giro button.rd { width: auto; min-width: calc(var(--u) * 9); padding-left: calc(var(--u) * 1.4); padding-right: calc(var(--u) * 1.4); }
 .panel .fila.giro button.rd.on { background: #ffb000; color: #000; border-color: #ffb000; }
+
+/* v1.70 · confirmar en la pantalla un canal nuevo que llega por la dirección (?canal=) */
+.pide-canal { position: absolute; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: max(calc(var(--u) * 5), 8px); box-sizing: border-box; background: rgba(8, 8, 10, .94); cursor: default; }
+.pc-caja { display: flex; max-height: 100%; overflow-y: auto; flex-direction: column; align-items: center; gap: max(calc(var(--u) * 2.2), 6px); max-width: 100%; padding: max(calc(var(--u) * 5), 10px); box-sizing: border-box; border-radius: calc(var(--u) * 2); background: linear-gradient(180deg, #2a2a2e, #141416); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 calc(var(--u) * 1) calc(var(--u) * 4) #000; text-align: center; }
+.pc-caja img { height: max(calc(var(--u) * 6), 22px); }
+.pc-caja h2 { margin: 0; font: 400 max(calc(var(--u) * 3.4), 15px) / 1.25 'Share Tech Mono', monospace; letter-spacing: .08em; color: #ffb000; }
+.pc-caja p { margin: 0; font-size: max(calc(var(--u) * 2.6), 13px); line-height: 1.35; color: #c7cbd2; }
+.pc-caja .pc-cod { padding: calc(var(--u) * 1) calc(var(--u) * 3); border-radius: calc(var(--u) * 1.2); background: #0b0a06; box-shadow: inset 0 3px 10px #000; color: #ffb000; font: 400 max(calc(var(--u) * 6), 24px) / 1 'Share Tech Mono', monospace; letter-spacing: .14em; }
+.pc-caja .pc-3, .pc-caja .pc-t { font-size: max(calc(var(--u) * 2.2), 12px); color: #8e949e; }
+.pc-bt { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 2); }
+.pc-bt button { min-width: min(calc(var(--u) * 26), 100%); padding: max(calc(var(--u) * 1.6), 8px) max(calc(var(--u) * 3), 12px); border: 1px solid #000; border-radius: calc(var(--u) * 1.2); background: linear-gradient(180deg, #3a3a40, #232327); color: #e8eaee; font: 700 max(calc(var(--u) * 2.6), 13px) Inter, system-ui, Arial, sans-serif; cursor: pointer; }
+.pc-bt button.pri { background: linear-gradient(180deg, #ffbf33, #d88f00); color: #1a1200; }
+.pc-bt button:focus, .pc-bt button:focus-visible { outline: calc(var(--u) * .6) solid #fff; outline-offset: calc(var(--u) * .4); }

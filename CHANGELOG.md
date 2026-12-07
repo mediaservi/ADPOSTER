@@ -1,5 +1,11 @@
 # ADPOSTER · historial de cambios
 
+## v1.70
+- La pantalla pide confirmar un canal nuevo que llega por la dirección (`?canal=`).
+- Directo sin repeticiones: hora, emisor y número dentro de cada mensaje cifrado.
+- La escucha en claro de la transición, solo en el gestor y una vez por canal.
+- Panel ADMIN: solo marcos de Apps Script.
+
 ## v1.69
 - Textos del repositorio y comentarios más breves; retirados documentos de trabajo.
 

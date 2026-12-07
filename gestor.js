@@ -10,7 +10,7 @@
    Licencia GPL-3.0 · mediaservi.com */
 (() => {
   'use strict';
-  const VERSION = '1.69', TIPOS = ['fundido', 'zoom', 'desliza', 'cortina', 'corte'], CON_CARPETA = ['cine', 'klub'], TABS_C = ['contenido', 'diseno', 'tiempos', 'directo', 'publicar'], TABS_E = ['piezas', 'escena', 'tiempos', 'directo', 'publicar'];
+  const VERSION = '1.70', TIPOS = ['fundido', 'zoom', 'desliza', 'cortina', 'corte'], CON_CARPETA = ['cine', 'klub'], TABS_C = ['contenido', 'diseno', 'tiempos', 'directo', 'publicar'], TABS_E = ['piezas', 'escena', 'tiempos', 'directo', 'publicar'];
   const DEF = { nombre: '', fondo: '', cabecera: 18, pie: 4.5, lado: 5, alinea: 'abajo', contenido: [], anuncios: [], segundos: 8, segundosAnuncio: 8, anunciosCada: [4, 7], fundido: { tipo: 'fundido', segundos: 2.5 }, movimiento: true, llenar: false, desenf: false, brillo: true,
     horario: { activo: false, desde: '09:00', hasta: '23:00', dias: [1, 2, 3, 4, 5, 6, 7] }, redirige: '', formato: 'vertical', qr: { activo: false, modo: 'url', url: '', texto: '', pos: 'bd' }, cinta: { activo: false, texto: '', rss: '' }, publico: false, modo: 'carteles', escenas: [], orden: 'azar', secuencia: [], archivos: {}, sueltos: [], adsS: [], tactil: { activo: false, vuelta: 30, portada: false }, sinc: false };
   const ESCM = p => !!p && p.modo === 'escenas', SIMPLE = () => document.documentElement.classList.contains('md-simple'), tabsDe = p => ESCM(p) ? TABS_E : SIMPLE() ? TABS_C.filter(t => t !== 'diseno') : TABS_C, X = () => window.ADG.ext || {};
@@ -203,7 +203,8 @@
     try { if (window.Notification && Notification.permission === 'granted') new Notification('ADPOSTER · ' + T('Pantalla desconectada'), { body: t, tag: 'adp-' + d.n }); } catch (e) {} }
   function pita(a, fs, dur) { fs.forEach((f, k) => { const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + k * dur; o.frequency.value = f; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.3, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + .05); }); }
   function enlaza() { if (dir) { dir.cierra(); dir = null; } if (viejo) { viejo.cierra(); viejo = null; } DSP = {}; if (!window.ADDIRECTO || !window.ADDIRECTO.canalOk(canal)) { canal = ''; pintaD(); return; }
-    /* v1.66 · transición al directo cifrado: las pantallas de este canal que sigan con la versión anterior reciben «recarga» y se ponen al día solas */
+    /* v1.66 · transición al directo cifrado: las pantallas de este canal que sigan con la versión anterior reciben «recarga» y se ponen al día solas
+       (v1.70: solo hasta comprobar una vez que no queda ninguna; un canal nuevo no se escucha nunca en claro) */
     if (window.ADDIRECTO.viejos) viejo = window.ADDIRECTO.viejos(canal);
     /* v1.23 · el gestor escucha también la emergencia y los turnos del canal (cualquier gestor ve y retira la emergencia; el contador de turnos es uno para todos)
        y, si este aparato se acaba de unir a las pantallas, las listas y las imágenes que ya tienen */
@@ -423,7 +424,7 @@
     importa() { $('#archivo').click(); },
     reset(g) { const ks = GRUPOS[g]; if (!ks) return; const bt = document.querySelector('[data-a="reset"][data-v="' + g + '"]'); if (bt && !bt.dataset.seguro) { bt.dataset.seguro = '1'; bt.textContent = T('¿Seguro? Se pierde lo de esta pestaña'); setTimeout(() => { if (bt.isConnected) { delete bt.dataset.seguro; bt.textContent = T('Restablecer'); } }, 3000); return; }   /* v1.25 · segundo toque */ const de = completa(PUB.playlists[sel] ? copia(PUB.playlists[sel]) : {}); X().antes && X().antes(); cambia(p => ks.forEach(k => { p[k] = de[k]; })); X().alLista && X().alLista(); },
     idioma() { lang = IDI[(IDI.indexOf(lang) + 1) % IDI.length]; guarda('lang', lang); todo(); previa(); },
-    canalNuevo() { canal = window.ADDIRECTO ? window.ADDIRECTO.canalNuevo() : ''; guarda('g-canal', canal || null); enArchivo = false; guarda('g-enarchivo', null); enlaza(); pintaL(); pintaT(); },
+    canalNuevo() { canal = window.ADDIRECTO ? window.ADDIRECTO.canalNuevo() : ''; if (canal && window.ADDIRECTO.sinViejos) window.ADDIRECTO.sinViejos(canal); guarda('g-canal', canal || null); enArchivo = false; guarda('g-enarchivo', null); enlaza(); pintaL(); pintaT(); },
     canalQuita() { canal = ''; enArchivo = false; guarda('g-canal', null); guarda('g-enarchivo', null); enlaza(); pintaL(); pintaT(); },
     enArchivo() { if (!canal) return; enArchivo = !enArchivo; guarda('g-enarchivo', enArchivo || null); pintaT(); },
     origen() { const v = ($('#c-origen').value || '').trim(), u = new URL(location.href); if (v && (!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:\/])[^\s"'<>]+$/.test(v) || !(window.ADORIGEN && window.ADORIGEN.anade(v)))) { $('#c-origen').focus(); return; } v ? u.searchParams.set('origen', v) : u.searchParams.delete('origen'); location.href = u.href; },
@@ -480,10 +481,12 @@
   const ORIG = (() => { const p = new URLSearchParams(location.search).get('origen') || ''; if (p === 'no') return ''; if (origenOk(p)) return p.replace(/\/*$/, '/'); if (p) ORIG_NO = p; return ADM && origenOk(ADM.origen) ? ADM.origen : ''; })();
   const KB = ORIG ? 'gestor@' + ORIG : 'gestor', PUEDE = () => PANELOK || !!(ADM && ADM.repo && ADM.token && ORIG === ADM.origen);   /* el borrador de la web privada va aparte del de las muestras */
   let LOCAL = null; const LOC = () => !!(LOCAL && LOCAL.escribe && !ORIG);
-  /* v1.14 · modo integrado (?panel=1): el servidor da permiso para publicar y publica él */
+  /* v1.14 · modo integrado (?panel=1): el servidor da permiso para publicar y publica él
+     v1.70 · solo el marco de una app web de Apps Script (n-…-0lu-script.googleusercontent.com) y, si PANELES tiene nombres, solo esos exactos */
+  const PANELES = [], panelHost = h => PANELES.length ? PANELES.includes(h) : /^n-[a-z0-9]{16,80}-[a-z0-9]{1,6}-script\.googleusercontent\.com$/.test(h);
   const PANEL = new URLSearchParams(location.search).get('panel') === '1' && window.parent !== window, pendP = {}; let PANELOK = false, panelDe = '', nP = 0;
   const panelPide = (tipo, datos) => new Promise((ok, no) => { if (!PANELOK) { no('panel'); return; } const id = ++nP; pendP[id] = { ok, no }; window.parent.postMessage(Object.assign({ adposter: tipo, id }, datos), panelDe || '*'); setTimeout(() => { if (pendP[id]) { delete pendP[id]; no('tiempo'); } }, 240000); });
-  if (PANEL) { addEventListener('message', e => { if (e.source !== window.parent) return; let h = ''; try { h = new URL(e.origin).hostname; } catch (x) {} if (!/\.googleusercontent\.com$/.test(h) && !/^(localhost|127\.0\.0\.1)$/.test(h)) return; const d = e.data || {};
+  if (PANEL) { addEventListener('message', e => { if (e.source !== window.parent) return; let h = ''; try { h = new URL(e.origin).hostname; } catch (x) {} if (e.origin !== 'https://' + h || !panelHost(h)) { if (!/^(localhost|127\.0\.0\.1)$/.test(h) || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; } const d = e.data || {};
       if (d.avhub === 'adposter') { panelDe = e.origin; const era = PANELOK; PANELOK = !!d.puede; if (era !== PANELOK && B) todo(); }
       else if (d.avhub === 'respuesta' && pendP[d.id]) { const f = pendP[d.id]; delete pendP[d.id]; d.ok ? f.ok(d.datos) : f.no(d.error || 'error'); } });
     window.parent.postMessage({ adposter: 'panel-hola', v: VERSION }, '*'); }   /* v1.13 · previa local: la herramienta del ordenador sirve la app y la carpeta de la previa, y deja guardar las listas */

@@ -16,7 +16,7 @@
    Licencia GPL-3.0 · mediaservi.com */
 (() => {
   'use strict';
-  const VERSION = '1.69';
+  const VERSION = '1.70';
   const SC = document.currentScript, Q = new URLSearchParams(location.search);
   const BASE = new URL(SC.dataset.base || '../', location.href).href;
   const ID = (SC.dataset.playlist || Q.get('l') || 'demo').toLowerCase().replace(/[^a-z0-9_-]/g, '');
@@ -40,7 +40,12 @@
   const slug = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
   /* identidad del display: un código propio y, si se quiere, nombre, grupo y sede (?nombre= ?grupo= ?sede=). ?canal=código lo une al directo (?canal=no lo quita) */
   const DISP = (() => { let d = leeG('disp'); if (!/^[a-z0-9]{6}$/.test(d)) { d = (Math.random().toString(36) + '000000').slice(2, 8); guardaG('disp', d); } return d; })();
-  if (!PREV) ['nombre', 'grupo', 'sede', 'etiq', 'canal', 'lang'].forEach(k => { const v = Q.get(k); if (v !== null) guardaG(k, k === 'canal' ? (/^[a-z0-9]{6,40}$/i.test(v) ? v : '') : v.trim().slice(0, k === 'etiq' ? 120 : 32)); });   // v1.39 · etiq: etiquetas separadas por comas
+  /* v1.70 · un ?canal= distinto del guardado NO se guarda solo: la pantalla pide confirmarlo con el mando o un toque (pideCanal). ?canal= igual al guardado
+     (la dirección que deja el alta) arranca sin preguntar; ?canal=no lo quita */
+  let CANAL_PEND = '';
+  if (!PREV) ['nombre', 'grupo', 'sede', 'etiq', 'canal', 'lang'].forEach(k => { const v = Q.get(k); if (v === null) return;
+    if (k === 'canal') { if (!/^[a-z0-9]{6,40}$/i.test(v)) guardaG('canal', ''); else if (v !== leeG('canal')) CANAL_PEND = v; return; }
+    guardaG(k, v.trim().slice(0, k === 'etiq' ? 120 : 32)); });   // v1.39 · etiq: etiquetas separadas por comas
   const DEF = { nombre: ID.toUpperCase(), fondo: '', cabecera: 18, pie: 4.5, lado: 5, alinea: 'abajo', contenido: [], anuncios: [], segundos: 8, segundosAnuncio: 8, anunciosCada: [4, 7],
     fundido: { tipo: 'fundido', segundos: 2.5 }, movimiento: true, llenar: false, desenf: false, brillo: true, horario: { activo: false, desde: '09:00', hasta: '23:00', dias: [1, 2, 3, 4, 5, 6, 7] }, redirige: '',
     formato: 'vertical', qr: { activo: false, modo: 'url', url: '', texto: '', pos: 'bd' }, cinta: { activo: false, texto: '', rss: '' }, publico: false, modo: 'carteles', escenas: [], orden: 'azar', secuencia: [], archivos: {}, sueltos: [], adsS: [], tactil: { activo: false, vuelta: 30 } };
@@ -60,7 +65,12 @@
     'En el gestor: Añadir pantalla → escribe este código. O escanea el QR con el móvil.': ['In the manager: Add screen → type this code. Or scan the QR with your phone.', 'Al gestor: Afegeix una pantalla → escriu aquest codi. O escaneja el QR amb el mòbil.'],
     'Sin confirmar: el gestor puede retirarla.': ['Unconfirmed: the manager can withdraw it.', 'Sense confirmar: el gestor la pot retirar.'],
     'Código incorrecto: esta pantalla ha creado un código nuevo.': ['Wrong code: this screen has made a new code.', 'Codi incorrecte: aquesta pantalla ha creat un codi nou.'], 'Origen privado:': ['Private source:', 'Origen privat:'],
-    'Este aparato no admite el alta segura: abre en él la dirección de la pantalla que da el gestor.': ['This device does not support secure pairing: open the screen address given by the manager on it.', 'Aquest aparell no admet l’alta segura: obre-hi l’adreça de la pantalla que dona el gestor.'] };
+    'Este aparato no admite el alta segura: abre en él la dirección de la pantalla que da el gestor.': ['This device does not support secure pairing: open the screen address given by the manager on it.', 'Aquest aparell no admet l’alta segura: obre-hi l’adreça de la pantalla que dona el gestor.'],
+    '¿Conectar esta pantalla a otro directo?': ['Connect this screen to another live channel?', 'Connectar aquesta pantalla a un altre directe?'],
+    'La dirección que se ha abierto quiere unir esta pantalla al canal': ['The address just opened wants to join this screen to channel', 'L’adreça que s’ha obert vol unir aquesta pantalla al canal'],
+    'Quien tenga ese canal podrá controlarla. Acepta solo si lo has pedido tú.': ['Whoever has that channel will be able to control it. Accept only if you asked for it.', 'Qui tingui aquest canal la podrà controlar. Accepta-ho només si ho has demanat tu.'],
+    'Ahora está en el canal': ['It is now on channel', 'Ara és al canal'], 'Conectar': ['Connect', 'Connecta'], 'No, dejarla como está': ['No, leave it as it is', 'No, deixa-la com està'],
+    'Sin respuesta: se deja como está en': ['No answer: it stays as it is in', 'Sense resposta: es deixa com està en'] };
   const T = s => { const t = TX[s]; return !t || LANG === 'es' ? s : (LANG === 'ca' ? t[1] : LANG === 'en' ? t[0] : s); };
   /* v1.67 · aviso discreto cuando se descarta un origen que no está en la lista permitida (abajo a la izquierda, 15 s; no tapa los carteles) */
   if (RECHAZO && !PREV) { const avisoO = () => { const n = document.createElement('div'); let h = RECHAZO; try { h = new URL(RECHAZO).host || RECHAZO; } catch (e) {}
@@ -349,7 +359,7 @@
     else if (o.t === 'pon' && !PREV) { [['n', 'nombre'], ['g', 'grupo'], ['s', 'sede'], ['et', 'etiq']].forEach(([a, k]) => { if (typeof o[a] === 'string') guardaG(k, o[a].trim().slice(0, k === 'etiq' ? 120 : 32)); }); enlaza(); estado(); menu(); } }
   function enlaza() { if (PREV || !window.ADDIRECTO) return; const c = canalAct(), y = yo(), k = c + '|' + y.g + '|' + y.s + '|' + (y.et || []).join(','); if (k === dirK) return; dirK = k;
     if (dir) { dir.cierra(); dir = null; } if (dirP) { dirP.cierra(); dirP = null; } if (viejo) { viejo.cierra(); viejo = null; } canalP = ''; if (!window.ADDIRECTO.canalOk(c)) { if (cfg) qr(); return; }
-    if (window.ADDIRECTO.viejos) viejo = window.ADDIRECTO.viejos(c);   /* v1.66 · transición: este display avisa a los de su canal que sigan con la versión anterior para que recarguen */
+    /* v1.70 · la transición del protocolo antiguo la hace solo el gestor (ADDIRECTO.viejos): la pantalla ya no escucha en claro */
     dir = window.ADDIRECTO.conecta(c, { temas: ['orden/todos', 'orden/d/' + DISP, 'emergencia', 'turno', 'pedidos', 'datos', 'm/+'].concat(y.g ? ['orden/g/' + y.g] : [], y.s ? ['orden/s/' + y.s] : [], y.g && y.s ? ['orden/gs/' + y.g + '@' + y.s] : [], (y.et || []).map(e => 'orden/et/' + e)), alMensaje: (t, d, ret) => { if (t === 'emergencia') emergencia(d); else if (t === 'turno') turnoLlega(d, ret); else if (t === 'pedidos') pedidosLlega(d, ret); else if (t === 'datos') datosLlega(d); else if (t.indexOf('m/') === 0) medioLlega(t.slice(2), d); else orden(d, ret); }, alCambiar: v => { if (v) { estado(); emVigila(); } } });
     /* el público entra por un canal aparte, derivado del principal: solo puede pedir una de las listas marcadas como elegibles, y no más de una cada pocos segundos */
     window.ADDIRECTO.publico(c).then(p => { if (!p || dirK !== k) return; canalP = p;
@@ -431,8 +441,27 @@
   /* ---------- vista previa del gestor: recibe los ajustes en vivo ---------- */
   if (PREV) addEventListener('message', e => { if (e.source !== window.parent || e.origin !== location.origin) return; const d = e.data; if (d && d.adposter === 'cfg' && d.id === ID) { previa = d.cfg || null; previaMedios = d.medios || null; if (MAN) aplica(); } else if (d && d.adposter === 'orden' && d.o && ['aviso', 'cinta', 'apaga', 'ident'].includes(d.o.t)) orden(d.o); });   // el gestor enseña aquí lo que manda a los displays
 
+  /* ---------- v1.70 · confirmar en la pantalla un canal nuevo que llega por la dirección (?canal=) ---------- */
+  function pideCanal() { if (PREV || !CANAL_PEND) return; const nuevo = CANAL_PEND, ant = leeG('canal'), corto = c => c.slice(0, 4).toUpperCase() + '…';
+    const d = el('div', 'pide-canal'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = `<div class="pc-caja"><img src="${BASE}assets/logos/adposter-logo.svg" alt="ADPOSTER"><h2></h2><p class="pc-1"></p><div class="pc-cod"></div><p class="pc-2"></p><p class="pc-3"></p><div class="pc-bt"><button type="button" class="pri" data-r="si"></button><button type="button" data-r="no"></button></div><p class="pc-t"></p></div>`;
+    const q = s => d.querySelector(s); q('h2').textContent = T('¿Conectar esta pantalla a otro directo?'); q('.pc-1').textContent = T('La dirección que se ha abierto quiere unir esta pantalla al canal'); q('.pc-cod').textContent = corto(nuevo);
+    q('.pc-2').textContent = T('Quien tenga ese canal podrá controlarla. Acepta solo si lo has pedido tú.'); q('.pc-3').textContent = ant ? T('Ahora está en el canal') + ' ' + corto(ant) : '';
+    q('[data-r="si"]').textContent = T('Conectar'); q('[data-r="no"]').textContent = T('No, dejarla como está');
+    let fin = Date.now() + 120000, tt = 0; const bs = [q('[data-r="si"]'), q('[data-r="no"]')];
+    const cuenta = () => { const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000)); q('.pc-t').textContent = T('Sin respuesta: se deja como está en') + ' ' + s + ' s'; if (!s) responde(false); };
+    function responde(si) { if (!d.isConnected) return; clearInterval(tt); removeEventListener('keydown', tecla, true); d.remove(); CANAL_PEND = '';
+      const u = new URL(location.href); if (si) guardaG('canal', nuevo); else u.searchParams.delete('canal'); try { history.replaceState(null, '', u.href); } catch (e) {}
+      if (si) { dirK = null; enlaza(); } }
+    function tecla(e) { e.stopImmediatePropagation(); const i = bs.indexOf(document.activeElement); fin = Math.max(fin, Date.now() + 30000);
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.key)) { e.preventDefault(); bs[i === 0 ? 1 : 0].focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); responde(i === 0); } else if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack') { e.preventDefault(); responde(false); } }
+    d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-r]'); if (b) responde(b.dataset.r === 'si'); });
+    d.addEventListener('pointerdown', e => e.stopPropagation()); addEventListener('keydown', tecla, true); escena.appendChild(d); bs[1].focus(); cuenta(); tt = setInterval(cuenta, 1000); }
+
   /* ---------- arranque ---------- */
   (async () => {
+    pideCanal();
     while (!(await carga(true))) { aviso(T('Sin conexión: reintentando…')); await espera(8000); }
     if (PREV && window.parent !== window) window.parent.postMessage({ adposter: 'listo', id: ID }, location.origin);
     if (!PREV && cfg.redirige && /^https:\/\//i.test(cfg.redirige)) { location.replace(cfg.redirige); return; }

@@ -8,7 +8,7 @@
      (el original no se toca nunca). Todo ocurre en el navegador: la imagen no sale del equipo. */
 (function () {
   'use strict';
-  const $ = s => document.querySelector(s), PX = window.ADPX, VERSION = '1.69';
+  const $ = s => document.querySelector(s), PX = window.ADPX, VERSION = '1.70';
   const lee = k => { try { return JSON.parse(localStorage.getItem('adposter:' + k)); } catch (e) { return null; } }, guarda = (k, v) => { try { localStorage.setItem('adposter:' + k, JSON.stringify(v)); } catch (e) {} };
   const IDI = ['es', 'en', 'ca'], qL = (new URLSearchParams(location.search).get('lang') || '').toLowerCase(); let lang = (IDI.includes(qL) && qL) || lee('lang') || (IDI.includes((navigator.language || '').slice(0, 2)) ? navigator.language.slice(0, 2) : 'es');
   if (IDI.includes(qL)) guarda('lang', qL);   /* v1.65 · ?lang=es|en|ca manda sobre lo guardado y se queda guardado */
