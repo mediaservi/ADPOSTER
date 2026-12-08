@@ -10,7 +10,7 @@
    Licencia GPL-3.0 · mediaservi.com */
 (() => {
   'use strict';
-  const VERSION = '1.70', TIPOS = ['fundido', 'zoom', 'desliza', 'cortina', 'corte'], CON_CARPETA = ['cine', 'klub'], TABS_C = ['contenido', 'diseno', 'tiempos', 'directo', 'publicar'], TABS_E = ['piezas', 'escena', 'tiempos', 'directo', 'publicar'];
+  const VERSION = '1.71', TIPOS = ['fundido', 'zoom', 'desliza', 'cortina', 'corte'], CON_CARPETA = ['cine', 'klub'], TABS_C = ['contenido', 'diseno', 'tiempos', 'directo', 'publicar'], TABS_E = ['piezas', 'escena', 'tiempos', 'directo', 'publicar'];
   const DEF = { nombre: '', fondo: '', cabecera: 18, pie: 4.5, lado: 5, alinea: 'abajo', contenido: [], anuncios: [], segundos: 8, segundosAnuncio: 8, anunciosCada: [4, 7], fundido: { tipo: 'fundido', segundos: 2.5 }, movimiento: true, llenar: false, desenf: false, brillo: true,
     horario: { activo: false, desde: '09:00', hasta: '23:00', dias: [1, 2, 3, 4, 5, 6, 7] }, redirige: '', formato: 'vertical', qr: { activo: false, modo: 'url', url: '', texto: '', pos: 'bd' }, cinta: { activo: false, texto: '', rss: '' }, publico: false, modo: 'carteles', escenas: [], orden: 'azar', secuencia: [], archivos: {}, sueltos: [], adsS: [], tactil: { activo: false, vuelta: 30, portada: false }, sinc: false };
   const ESCM = p => !!p && p.modo === 'escenas', SIMPLE = () => document.documentElement.classList.contains('md-simple'), tabsDe = p => ESCM(p) ? TABS_E : SIMPLE() ? TABS_C.filter(t => t !== 'diseno') : TABS_C, X = () => window.ADG.ext || {};
@@ -482,8 +482,9 @@
   const KB = ORIG ? 'gestor@' + ORIG : 'gestor', PUEDE = () => PANELOK || !!(ADM && ADM.repo && ADM.token && ORIG === ADM.origen);   /* el borrador de la web privada va aparte del de las muestras */
   let LOCAL = null; const LOC = () => !!(LOCAL && LOCAL.escribe && !ORIG);
   /* v1.14 · modo integrado (?panel=1): el servidor da permiso para publicar y publica él
+     v1.71 · PANELES con el marco exacto del panel ADMIN (leído en el navegador el 08-12-2026).
      v1.70 · solo el marco de una app web de Apps Script (n-…-0lu-script.googleusercontent.com) y, si PANELES tiene nombres, solo esos exactos */
-  const PANELES = [], panelHost = h => PANELES.length ? PANELES.includes(h) : /^n-[a-z0-9]{16,80}-[a-z0-9]{1,6}-script\.googleusercontent\.com$/.test(h);
+  const PANELES = ['n-ssx5bzbn3pyrvbhrtzcg3w75t2xl42vpyiig3nq-0lu-script.googleusercontent.com'], panelHost = h => PANELES.length ? PANELES.includes(h) : /^n-[a-z0-9]{16,80}-[a-z0-9]{1,6}-script\.googleusercontent\.com$/.test(h);
   const PANEL = new URLSearchParams(location.search).get('panel') === '1' && window.parent !== window, pendP = {}; let PANELOK = false, panelDe = '', nP = 0;
   const panelPide = (tipo, datos) => new Promise((ok, no) => { if (!PANELOK) { no('panel'); return; } const id = ++nP; pendP[id] = { ok, no }; window.parent.postMessage(Object.assign({ adposter: tipo, id }, datos), panelDe || '*'); setTimeout(() => { if (pendP[id]) { delete pendP[id]; no('tiempo'); } }, 240000); });
   if (PANEL) { addEventListener('message', e => { if (e.source !== window.parent) return; let h = ''; try { h = new URL(e.origin).hostname; } catch (x) {} if (e.origin !== 'https://' + h || !panelHost(h)) { if (!/^(localhost|127\.0\.0\.1)$/.test(h) || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; } const d = e.data || {};

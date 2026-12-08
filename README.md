@@ -2,7 +2,7 @@
 
 Cartelería digital sencilla y gratuita para pequeños negocios: convierte cualquier pantalla, en vertical u horizontal, en un cartel digital que arranca solo.
 
-**Web:** https://adposter.mediaservi.com · **Versión actual:** v1.70 · **Licencia:** [GPL-3.0](LICENSE)
+**Web:** https://adposter.mediaservi.com · **Versión actual:** v1.71 · **Licencia:** [GPL-3.0](LICENSE)
 
 ## Funciones
 - Listas de carteles o composiciones de escenas, con vídeo, cinta de texto, códigos QR, horarios y calendario.
@@ -12,11 +12,10 @@ Cartelería digital sencilla y gratuita para pequeños negocios: convierte cualq
 - El directo va cifrado de extremo a extremo: el código del canal es la llave, no lo compartas.
 - Funciona sin conexión e instalable (PWA) · español, inglés y catalán. La ayuda completa está en la propia app.
 
-## Cambios de la versión actual (v1.70)
-- Una dirección con otro `?canal=` ya no cambia el canal de la pantalla sin más: la pantalla pide confirmarlo con el mando o un toque.
-- El directo no acepta mensajes grabados y repetidos (órdenes, avisos, emergencias), tampoco después de recargar.
-- La escucha en claro para avisar a pantallas muy antiguas la hace solo el gestor, una vez por canal; un canal nuevo no se escucha nunca en claro.
-- El modo integrado en el panel ADMIN solo acepta el marco de una app de Apps Script.
+## Cambios de la versión actual (v1.71)
+- El botón de avisar de un fallo manda un número al azar de un solo uso (`v`), que cambia en cada visita y no se guarda, para que los topes contra abusos del servidor no frenen a los demás usuarios.
+- El contador de visitas manda ese mismo número de un solo uso.
+- El modo integrado en el panel ADMIN solo acepta el marco exacto del panel, no cualquier app de Apps Script.
 
 Versiones anteriores: [`CHANGELOG.md`](CHANGELOG.md).
 

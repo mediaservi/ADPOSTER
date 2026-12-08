@@ -1,5 +1,9 @@
 # ADPOSTER · historial de cambios
 
+## v1.71
+- Fallos y contador con número de un solo uso para los topes contra abusos.
+- Panel ADMIN: solo el marco exacto del panel.
+
 ## v1.70
 - La pantalla pide confirmar un canal nuevo que llega por la dirección (`?canal=`).
 - Directo sin repeticiones: hora, emisor y número dentro de cada mensaje cifrado.
