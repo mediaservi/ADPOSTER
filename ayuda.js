@@ -129,6 +129,6 @@
   const rotula = () => { b.title = T('Ayuda'); b.setAttribute('aria-label', T('Ayuda')); }; rotula();
   new MutationObserver(rotula).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   /* la ventana «Acerca de» (información) también acaba con los accesos directos */
-  const info0 = ACC.info; if (typeof info0 === 'function') ACC.info = function () { info0.apply(this, arguments); const f = document.querySelector('#info-m .adm-c'), fi = f && f.querySelector(':scope > .fila'); if (f && !f.querySelector('.acc')) { const d = document.createElement('div'); d.innerHTML = accesos(); fi ? f.insertBefore(d.firstChild, fi) : f.appendChild(d.firstChild); } };
+  const info0 = ACC.info; if (typeof info0 === 'function') ACC.info = function () { info0.apply(this, arguments); const f = document.querySelector('#info-m .adm-c'), fi = f && f.querySelector(':scope > .fila'); if (f && !f.querySelector('.acc')) { const q = document.createElement('p'); q.className = 'que-es'; q.innerHTML = '<a href="https://adposter.mediaservi.com/que-es.html">' + esc(['Qué es AdPoster', 'What is AdPoster', 'Què és AdPoster'][li()]) + '</a>'; const d = document.createElement('div'); d.innerHTML = accesos(); if (fi) { f.insertBefore(q, fi); f.insertBefore(d.firstChild, fi); } else { f.appendChild(q); f.appendChild(d.firstChild); } } };
   window.ADAYUDA = { GUIA, accesos };
 })();
