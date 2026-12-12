@@ -1,5 +1,8 @@
 # ADPOSTER · historial de cambios
 
+## v1.72
+- Página `/que-es.html` con el texto de la herramienta para buscadores, enlazada desde la ventana de información; entrada nueva en `sitemap.xml`.
+
 ## v1.71
 - Fallos y contador con número de un solo uso para los topes contra abusos.
 - Panel ADMIN: solo el marco exacto del panel.
