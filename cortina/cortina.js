@@ -5,8 +5,8 @@
    Todo ocurre en el navegador. */
 (function () {
   'use strict';
-  const $ = s => document.querySelector(s), VERSION = '1.72';
-  const lee = k => { try { return JSON.parse(localStorage.getItem('adposter:' + k)); } catch (e) { return null; } }, guarda = (k, v) => { try { localStorage.setItem('adposter:' + k, JSON.stringify(v)); } catch (e) {} };
+  const $ = s => document.querySelector(s), VERSION = '1.73';
+  const lee = k => { try { return JSON.parse(localStorage.getItem('adposter:' + k)); } catch (e) { return null; } }, guarda = (k, v) => { try { localStorage.setItem('adposter:' + k, JSON.stringify(v)); return true; } catch (e) { return false; } };   /* v1.73 · avisa si no cabe (cuota llena) en lugar de perderlo en silencio */
   const IDI = ['es', 'en', 'ca'], qL = (new URLSearchParams(location.search).get('lang') || '').toLowerCase(); let lang = (IDI.includes(qL) && qL) || lee('lang') || (IDI.includes((navigator.language || '').slice(0, 2)) ? navigator.language.slice(0, 2) : 'es');
   if (IDI.includes(qL)) guarda('lang', qL);   /* v1.65 · ?lang=es|en|ca manda sobre lo guardado y se queda guardado */
   /* v1.65 · el idioma viaja: los enlaces a las demás apps de la familia (y a mediaservi.com) salen con ?lang= del idioma actual */
@@ -21,7 +21,7 @@
     'Importar de Nano Banana o GIF': ['Import from Nano Banana or GIF', 'Importa de Nano Banana o GIF'], 'Elige una hoja de sprites, una imagen o un GIF': ['Choose a sprite sheet, an image or a GIF', 'Tria un full de sprites, una imatge o un GIF'],
     'Encaje': ['Fit', 'Encaix'], 'Llenar': ['Fill', 'Omplir'], 'Encajar': ['Fit inside', 'Encabir'], 'Colores': ['Colours', 'Colors'], 'Saturación': ['Saturation', 'Saturació'], 'Negro': ['Black', 'Negre'],
     'Sustituir': ['Replace', 'Substitueix'], 'Poner en la playlist': ['Put in playlist', 'Posa-ho a la playlist'], 'Quitar importado': ['Remove import', 'Treu l’importat'], 'Prompt para Nano Banana': ['Nano Banana prompt', 'Prompt per a Nano Banana'],
-    'Copiar prompt': ['Copy prompt', 'Copia el prompt'], 'Copiar playlists': ['Copy playlists', 'Copia les playlists'], 'Copiado': ['Copied', 'Copiat'], 's': ['s', 's'], 'Segundos': ['Seconds', 'Segons'], 'fotogramas': ['frames', 'fotogrames'], 'Nombre': ['Name', 'Nom'],
+    'Copiar prompt': ['Copy prompt', 'Copia el prompt'], 'Copiar playlists': ['Copy playlists', 'Copia les playlists'], 'Copiado': ['Copied', 'Copiat'], 'No cabe en el almacenamiento del navegador: libera espacio o quita imágenes importadas; los cambios no se guardarán.': ['Browser storage is full: free up space or remove imported images; changes will not be saved.', 'L’emmagatzematge del navegador és ple: allibera espai o treu imatges importades; els canvis no es desaran.'], 's': ['s', 's'], 'Segundos': ['Seconds', 'Segons'], 'fotogramas': ['frames', 'fotogrames'], 'Nombre': ['Name', 'Nom'],
     'Cabe en la cortina': ['Fits the curtain', 'Hi cap a la cortina'], 'Pasa del límite: usa 1:2 o 1:3': ['Over the limit: use 1:2 or 1:3', 'Passa del límit: fes servir 1:2 o 1:3'], 'Más de 30 fotogramas: la app puede saltarse alguno (usa 1:2)': ['Over 30 frames: the app may skip some (use 1:2)', 'Més de 30 fotogrames: l’app se’n pot saltar algun (fes servir 1:2)'],
     'importado': ['imported', 'importat'], 'Vista previa': ['Preview', 'Vista prèvia'], 'No se pudo leer el archivo.': ['Could not read the file.', 'No s’ha pogut llegir el fitxer.'],
     'Importado: {n} fotogramas. Elige qué clip sustituye y pulsa «Poner en la playlist».': ['Imported: {n} frames. Choose which clip it replaces and press “Put in playlist”.', 'Importat: {n} fotogrames. Tria quin clip substitueix i prem «Posa-ho a la playlist».'],
@@ -54,7 +54,8 @@
   const DEF = { mod: 'govee-h70b1', pc: 20, pf: 26, pkb: 0, gir: false, pl: 0, ci: 0, modo: 'pl', spd: 100, glo: 100, stp: 1, cols: 4, rows: 2, fit: 'cover', ncol: 12, sat: 120, thr: 12, secs: {}, off: {}, idea: '' };
   let S = Object.assign(JSON.parse(JSON.stringify(DEF)), lee('cortina') || {}); if (!MODELOS.some(m => m.id === S.mod)) S.mod = DEF.mod; if (!(S.pl < PL.length)) S.pl = 0; if (!(S.ci < 3)) S.ci = 0;
   let REPL = lee('cortina-imp') || {};
-  const save = () => guarda('cortina', S), saveRepl = () => guarda('cortina-imp', REPL);
+  const sinCupo = () => { const m = $('#co-impmsg'); if (m) m.textContent = T('No cabe en el almacenamiento del navegador: libera espacio o quita imágenes importadas; los cambios no se guardarán.'); if (m && m.scrollIntoView) m.scrollIntoView({ block: 'nearest' }); };
+  const save = () => { if (!guarda('cortina', S)) sinCupo(); }, saveRepl = () => { if (!guarda('cortina-imp', REPL)) sinCupo(); };
   const MOD = () => MODELOS.find(m => m.id === S.mod);
   const rejilla = () => { const m = MOD(); let c = m.id === 'propia' ? S.pc : m.c, f = m.id === 'propia' ? S.pf : m.f; c = Math.max(4, Math.min(128, c | 0)); f = Math.max(4, Math.min(128, f | 0)); return S.gir ? [f, c] : [c, f]; };
   const limite = () => { const m = MOD(); return m.id === 'propia' ? (S.pkb > 0 ? S.pkb : null) : m.kb; };

@@ -2,7 +2,7 @@
 
 Cartelería digital sencilla y gratuita para pequeños negocios: convierte cualquier pantalla, en vertical u horizontal, en un cartel digital que arranca solo.
 
-**Web:** https://adposter.mediaservi.com · **Versión actual:** v1.72 · **Licencia:** [GPL-3.0](LICENSE)
+**Web:** https://adposter.mediaservi.com · **Versión actual:** v1.73 · **Licencia:** [GPL-3.0](LICENSE)
 
 ## Funciones
 - Listas de carteles o composiciones de escenas, con vídeo, cinta de texto, códigos QR, horarios y calendario.
@@ -12,8 +12,8 @@ Cartelería digital sencilla y gratuita para pequeños negocios: convierte cualq
 - El directo va cifrado de extremo a extremo: el código del canal es la llave, no lo compartas.
 - Funciona sin conexión e instalable (PWA) · español, inglés y catalán. La ayuda completa está en la propia app.
 
-## Cambios de la versión actual (v1.72)
-- Página `/que-es.html` con el texto de la herramienta para buscadores, enlazada desde la ventana de información; entrada nueva en `sitemap.xml`.
+## Cambios de la versión actual (v1.73)
+- Fiabilidad 24/7: ante un error del servidor se usa la copia guardada; vídeos sin conexión guardados en flujo (sin cargar todo en memoria); CORTINA avisa si el almacenamiento está lleno.
 
 Versiones anteriores: [`CHANGELOG.md`](CHANGELOG.md).
 

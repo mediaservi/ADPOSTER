@@ -1,5 +1,10 @@
 # ADPOSTER · historial de cambios
 
+## v1.73
+- Fiabilidad 24/7: si el servidor responde con error (404, 5xx) y hay copia guardada, la app usa la copia en vez de quedarse sin pantalla.
+- Vídeos sin conexión: se guardan en flujo, sin cargar el archivo entero en memoria (tope 500 MB).
+- CORTINA avisa cuando el almacenamiento del navegador está lleno en vez de perder los cambios en silencio.
+
 ## v1.72
 - Página `/que-es.html` con el texto de la herramienta para buscadores, enlazada desde la ventana de información; entrada nueva en `sitemap.xml`.
 

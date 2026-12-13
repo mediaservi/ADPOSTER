@@ -7,7 +7,7 @@
      todas de una vez («pre») y, cuando lo tiene todo, se quitan las versiones viejas. Las listas y el índice de la otra web: primero la red y, sin red, la copia.
    Para forzar una copia nueva de la app en todos los dispositivos, sube el número de CACHE (las imágenes se conservan).
    Licencia GPL-3.0 · mediaservi.com */
-const PREFIJO = 'adposter-', CACHE = PREFIJO + 'v67', CIMG = PREFIJO + 'imagenes';
+const PREFIJO = 'adposter-', CACHE = PREFIJO + 'v68', CIMG = PREFIJO + 'imagenes';
 const BASICO = ['./', 'index.html', 'p/', 'tv/', 'cine/', 'klub/', 'gestor.js', 'gestor.css', 'editor.js', 'gestion.js', 'lista.js', 'subir.js', 'pantallas.js', 'ayuda.js', 'guias.js', 'foto/', 'foto/foto.js', 'foto/foto.css', 'foto/px.js', 'foto/herr.js', 'foto/ia.js', 'cortina/', 'cortina/cortina.js', 'cortina/cortina.css', 'escena.js', 'escena.css', 'plantillas.js', 'player.js', 'player.css', 'directo.js', 'qr.js', 'credito.js', 'fallo.js', 'instalar.js', 'playlists.json', 'assets/manifest.json', 'manifest.json', 'assets/logos/adposter-logo.svg', 'assets/logos/adposter-icono.svg', 'assets/logos/adposter-192.png', 'assets/fonts/inter-latin-400-normal.woff2', 'assets/fonts/inter-latin-700-normal.woff2', 'assets/fonts/inter-latin-800-normal.woff2', 'assets/fonts/share-tech-mono-latin-400-normal.woff2'];   // lo mínimo para arrancar sin conexión desde la primera visita
 const FRESCO = /(\/|\.html?|\.json|\.js|\.css|\.webmanifest)$/i, TOPE = 6000;
 const clave = u => { const x = new URL(u, self.registration.scope); x.search = ''; x.hash = ''; return x.href; };
@@ -25,7 +25,8 @@ async function fresco(req) { const c = await caches.open(CACHE), k = clave(req.u
   const red = pide(req).then(r => { if (vale(r)) c.put(k, r.clone()).catch(() => {}); return r; });
   if (!ya) return red;                                                    // nunca se ha guardado: no queda otra que esperar a la red
   red.catch(() => {});
-  return Promise.race([red, new Promise((_, no) => setTimeout(no, TOPE))]).catch(() => ya); }   // sin red o red lenta: la copia guardada
+  /* v1.73 · si el servidor contesta con error (404, 5xx…) y hay copia guardada, manda la copia; antes ganaba el error y la pantalla se quedaba sin app */
+  return Promise.race([red.then(r => (vale(r) ? r : Promise.reject(r))), new Promise((_, no) => setTimeout(no, TOPE))]).catch(() => ya); }   // sin red, red lenta o error del servidor: la copia guardada
 async function guardado(req) { const c = await caches.open(CACHE), ya = await c.match(req.url);
   const red = pide(req).then(async r => { if (vale(r)) { const viejas = await c.keys(clave(req.url), { ignoreSearch: true }); await Promise.all(viejas.filter(q => q.url !== req.url && clave(q.url) === clave(req.url)).map(q => c.delete(q))); await c.put(req.url, r.clone()); } return r; });
   if (ya) { red.catch(() => {}); return ya; }
@@ -57,7 +58,12 @@ self.addEventListener('message', e => { const d = e.data || {}, puerto = e.ports
     const una = async u => { const x = new URL(u); try {
         if (IMG.test(x.pathname)) { if (await ci.match(u)) { ok++; return; } const r = await bajaImg(ci, u); if (r.ok) ok++; else mal++; return; }
         if (VID.test(x.pathname)) { if (await cv.match(u)) { ok++; return; } const r = await fetch(new Request(u, x.origin === self.location.origin ? {} : { mode: 'cors', credentials: 'omit' })); const n = +r.headers.get('content-length') || 0;
-          if (!vale(r) || n > VTOPE) { ok++; return; } const b = await r.blob(); if (!b.size || b.size > VTOPE) { ok++; return; }   /* un vídeo que no se deja guardar (otra web sin permiso, o enorme) se sigue viendo por la red: no cuenta como pendiente */ await cv.put(u, new Response(b, { status: 200, headers: { 'content-type': r.headers.get('content-type') || 'video/mp4', 'x-sw': String(Date.now()) } })); ok++; return; }
+          if (!vale(r) || n > VTOPE || !r.body) { ok++; return; }   /* un vídeo que no se deja guardar (otra web sin permiso, o enorme) se sigue viendo por la red: no cuenta como pendiente */
+          /* v1.73 · en flujo, sin cargar el vídeo entero en memoria (una tele con poca RAM se caía con 500 MB en un blob); si pasa del tope sin avisar de su tamaño, se corta y se descarta */
+          let vistos = 0, pasado = false; const tope = new TransformStream({ transform(t, k) { vistos += t.byteLength; if (vistos > VTOPE) { pasado = true; k.error(new Error('tope')); } else k.enqueue(t); } });
+          try { await cv.put(u, new Response(r.body.pipeThrough(tope), { status: 200, headers: { 'content-type': r.headers.get('content-type') || 'video/mp4', 'x-sw': String(Date.now()) } })); if (!vistos) { await cv.delete(u).catch(() => {}); mal++; } else ok++; }   // cuerpo vacío: no se da por guardado
+          catch (z) { await cv.delete(u).catch(() => {}); if (pasado) ok++; else mal++; }   // pasa del tope: se ve por la red · cuota u otro fallo: queda pendiente
+          return; }
         if (x.origin !== self.location.origin) { mal++; return; }
         const k = FRESCO.test(x.pathname) ? clave(u) : u; if (await c.match(k)) { ok++; return; } const r = await fetch(u, { cache: 'no-cache' }); if (vale(r)) { await c.put(k, r); ok++; } else mal++;
       } catch (y) { mal++; } finally { if (++n % 20 === 0) avisa(false); } };
