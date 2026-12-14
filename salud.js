@@ -12,13 +12,14 @@
   var G = 'adposter:', HORA = 3600000, DIA = 24 * HORA;
   var lee = function (k) { try { return localStorage.getItem(G + k) || ''; } catch (e) { return ''; } };
   var guarda = function (k, v) { try { if (v) localStorage.setItem(G + k, v); else localStorage.removeItem(G + k); } catch (e) {} };
-  var T0 = Date.now(), lag = 0, antes = 0, err = null, cuota = 0, vivo = false;
+  var pn = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };   /* reloj que no salta: un ajuste de hora por NTP al arrancar no cuenta como tirón ni cambia el tiempo encendido */
+  var T0 = pn(), lag = 0, antes = 0, err = null, cuota = 0, vivo = false;
 
   /* lo que se tolera como normal; desde el primer valor, aviso; desde el segundo, luz roja */
   var UMBRAL = { mm: [800, 1400], lg: [1500, 5000], q: [80, 95], ar: [3, 6], er: HORA };
 
   function arranques() { var a; try { a = JSON.parse(lee('boots') || '[]'); } catch (e) { a = []; } if (!Array.isArray(a)) a = []; var c = Date.now() - DIA; return a.filter(function (n) { return +n > c; }); }
-  function limpia(s) { return String(s == null ? '' : s).replace(/(https?|file|blob|data):\S+/gi, '…').replace(/\s+/g, ' ').trim().slice(0, 80); }
+  function limpia(s) { return String(s == null ? '' : s).replace(/(https?|file|blob|data):\S+/gi, '…').replace(/\S*[\/\\]\S*|\S+\.(js|html?|css|json|mp4|webm|png|jpe?g|webp|gif)\b/gi, '…').replace(/\s+/g, ' ').trim().slice(0, 80); }
 
   addEventListener('error', function (e) { if (e && e.message) err = { m: limpia(e.message), t: Date.now() }; });
   addEventListener('unhandledrejection', function (e) { var r = e && e.reason; err = { m: limpia(r && r.message ? r.message : r), t: Date.now() }; });
@@ -26,16 +27,16 @@
   function inicia() {
     if (vivo) return; vivo = true;
     var a = arranques(); a.push(Date.now()); guarda('boots', JSON.stringify(a.slice(-20)));
-    antes = Date.now();
+    antes = pn();
     /* tirones: lo que tarda de más cada «latido» de un segundo es lo que la pantalla se ha quedado sin responder */
-    setInterval(function () { var n = Date.now(); if (!document.hidden && antes) lag = Math.max(lag, n - antes - 1000); antes = n; }, 1000);
+    setInterval(function () { var n = pn(); if (!document.hidden && antes) lag = Math.max(lag, n - antes - 1000); antes = n; }, 1000);
     var q = function () { try { navigator.storage.estimate().then(function (e) { if (e && e.quota) cuota = Math.round(100 * (e.usage || 0) / e.quota); }).catch(function () {}); } catch (e) {} };
     q(); setInterval(q, 300000);
   }
 
   function mide() {
     var m = 0; try { if (performance.memory) m = Math.round(performance.memory.usedJSHeapSize / 1048576); } catch (e) {}
-    var o = { u: Math.round((Date.now() - T0) / 1000), ar: arranques().length, mm: m, lg: Math.max(0, Math.round(lag)), q: cuota, on: navigator.onLine === false ? 0 : 1, nc: lee('noche') === '1' ? 1 : 0 };
+    var o = { u: Math.round((pn() - T0) / 1000), ar: arranques().length, mm: m, lg: Math.max(0, Math.round(lag)), q: cuota, on: navigator.onLine === false ? 0 : 1, nc: lee('noche') === '1' ? 1 : 0 };
     if (err && Date.now() - err.t < DIA) o.er = { m: err.m, t: err.t };
     lag = 0; return o;
   }
@@ -46,7 +47,7 @@
   function tocaRecargar(emergencia, ahora) {
     var f = ahora ? new Date(ahora) : new Date();
     if (lee('noche') !== '1' || emergencia || f.getHours() !== 5 || f.getMinutes() > 14) return false;
-    if (Date.now() - T0 < HORA || lee('noche-d') === claveDia(f)) return false;
+    if (pn() - T0 < HORA || lee('noche-d') === claveDia(f)) return false;
     guarda('noche-d', claveDia(f)); return true;
   }
 

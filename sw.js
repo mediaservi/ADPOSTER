@@ -13,8 +13,7 @@ const FRESCO = /(\/|\.html?|\.json|\.js|\.css|\.webmanifest)$/i, TOPE = 6000;
 const clave = u => { const x = new URL(u, self.registration.scope); x.search = ''; x.hash = ''; return x.href; };
 const vale = r => r && r.status === 200 && r.type !== 'opaque';
 /* v1.74 · lo de la app (.js, .json, .css) solo se guarda si de verdad es de ese tipo: un portal de wifi que contesta «200» con su página HTML no pisa la copia buena */
-const TIPO = { js: /javascript|ecmascript/i, json: /json/i, css: /css/i, webmanifest: /json|manifest/i };
-const tipoOk = (r, u) => { const m = /\.(js|json|css|webmanifest)$/i.exec(new URL(u, self.location.href).pathname); return !m || TIPO[m[1].toLowerCase()].test(r.headers.get('content-type') || ''); };
+const tipoOk = (r, u) => !/\.(js|json|css|webmanifest)$/i.test(new URL(u, self.location.href).pathname) || !/html/i.test(r.headers.get('content-type') || '');   // solo se rechaza una página HTML disfrazada (portal de wifi); otros tipos de servidor distintos se aceptan
 const valeU = (r, u) => vale(r) && tipoOk(r, u);
 /* sin caché (18-11-2026): lo de la propia app se pide siempre al servidor revalidando, sin pasar por la copia del navegador (GitHub Pages sirve con 10 minutos de caducidad y no admite cabeceras propias) */
 const pide = req => (new URL(req.url).origin === self.location.origin ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req));
@@ -48,7 +47,7 @@ async function imagen(req) { const c = await caches.open(CIMG), u = new URL(req.
 
 /* 24-11-2026 · una navegación que el servidor redirige (carpeta sin la barra final) recibe una redirección limpia: una respuesta ya redirigida no se puede entregar a una navegación (ERR_FAILED) */
 const limpia = p => Promise.resolve(p).then(r => (r && r.redirected ? Response.redirect(r.url, 302) : r));
-/* v1.74 · los vídeos guardados se sirven por trozos desde la caché (el navegador los pide con «Range»): no se cargan enteros en la memoria de la página */
+/* v1.74 · los vídeos guardados se sirven por trozos desde la caché (el navegador los pide con «Range»): ya no se cargan enteros en la memoria de la página; el trozo se corta del archivo guardado en disco */
 async function deVideo(req) { const cv = await caches.open(CVID); let r = await cv.match(req.url);
   if (!r) { try { return await fetch(req); } catch (x) { r = await cv.match(req.url, { ignoreSearch: true }); if (!r) throw x; } }   // sin copia exacta: la red; sin red, cualquier versión guardada
   const b = await r.blob(), n = b.size, tipo = r.headers.get('content-type') || 'video/mp4', rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
