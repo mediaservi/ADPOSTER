@@ -5,7 +5,7 @@
    Todo ocurre en el navegador. */
 (function () {
   'use strict';
-  const $ = s => document.querySelector(s), VERSION = '1.73';
+  const $ = s => document.querySelector(s), VERSION = '1.74';
   const lee = k => { try { return JSON.parse(localStorage.getItem('adposter:' + k)); } catch (e) { return null; } }, guarda = (k, v) => { try { localStorage.setItem('adposter:' + k, JSON.stringify(v)); return true; } catch (e) { return false; } };   /* v1.73 · avisa si no cabe (cuota llena) en lugar de perderlo en silencio */
   const IDI = ['es', 'en', 'ca'], qL = (new URLSearchParams(location.search).get('lang') || '').toLowerCase(); let lang = (IDI.includes(qL) && qL) || lee('lang') || (IDI.includes((navigator.language || '').slice(0, 2)) ? navigator.language.slice(0, 2) : 'es');
   if (IDI.includes(qL)) guarda('lang', qL);   /* v1.65 · ?lang=es|en|ca manda sobre lo guardado y se queda guardado */

@@ -30,11 +30,8 @@
   const esVideo = f => /\.(mp4|webm|m4v|mov)(\?|$)/i.test(f || '');
   /* v1.47 · VÍDEOS SIN CONEXIÓN: el service worker del display guarda los vídeos de sus listas en la caché «adposter-videos».
      Antes de poner un vídeo se mira allí: si está la misma versión (o no hay red y hay cualquiera), se reproduce desde esa copia */
-  const vURL = new Map();
-  function ponVideo(v, u, vivo) { if (!vivo || !window.caches || !/^(https?:|\.|\/|[\w])/i.test(u)) { v.src = u; return Promise.resolve(); } let k; try { k = new URL(u, location.href).href; } catch (e) { v.src = u; return Promise.resolve(); }
-    if (vURL.has(k)) { v.src = vURL.get(k); return Promise.resolve(); }
-    return caches.open('adposter-videos').then(c => c.match(k).then(r => r || (navigator.onLine === false ? c.match(k, { ignoreSearch: true }) : null))).then(r => r ? r.blob() : null)
-      .then(b => { if (b && b.size) { const o = URL.createObjectURL(b); if (vURL.size > 40) { const [k0, o0] = vURL.entries().next().value; URL.revokeObjectURL(o0); vURL.delete(k0); } vURL.set(k, o); v.src = o; } else v.src = u; }).catch(() => { v.src = u; }); }
+  /* v1.74 · el vídeo se pide por su dirección de siempre: si está guardado, el service worker lo sirve por trozos desde la caché (antes se leía entero a un blob y ocupaba toda su memoria en la página) */
+  function ponVideo(v, u) { v.src = u; return Promise.resolve(); }
 
   /* ---------- pieza nueva, con valores sensatos para cada tipo ---------- */
   let nId = 0; const id = () => 'p' + Date.now().toString(36) + (nId++).toString(36);

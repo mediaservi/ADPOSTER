@@ -1,5 +1,11 @@
 # ADPOSTER · historial de cambios
 
+## v1.74
+- Salud de cada pantalla: cada display cuenta cuánto lleva encendido, reinicios de las últimas 24 h, memoria, tirones, almacenamiento, red y último fallo. El gestor lo resume en una luz verde, ámbar o roja con el motivo escrito, lo enseña en el panel del display y en «Ver todas», y avisa una vez cuando pasa a roja.
+- Recarga nocturna opcional a las 5:00 (desactivada por defecto; botón RESTABLECER). Se salta si hay una emergencia en pantalla.
+- Copia segura: el service worker solo guarda un .js, .json o .css si de verdad es de ese tipo (un portal de wifi que contesta 200 con HTML no pisa la copia buena).
+- Vídeos sin conexión servidos por trozos desde la caché: ya no se leen enteros a la memoria de la página al reproducir.
+
 ## v1.73
 - Fiabilidad 24/7: si el servidor responde con error (404, 5xx) y hay copia guardada, la app usa la copia en vez de quedarse sin pantalla.
 - Vídeos sin conexión: se guardan en flujo, sin cargar el archivo entero en memoria (tope 500 MB).

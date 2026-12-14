@@ -16,7 +16,7 @@
    Licencia GPL-3.0 · mediaservi.com */
 (() => {
   'use strict';
-  const VERSION = '1.73';
+  const VERSION = '1.74';
   const SC = document.currentScript, Q = new URLSearchParams(location.search);
   const BASE = new URL(SC.dataset.base || '../', location.href).href;
   const ID = (SC.dataset.playlist || Q.get('l') || 'demo').toLowerCase().replace(/[^a-z0-9_-]/g, '');
@@ -338,7 +338,7 @@
   let dir = null, dirP = null, dirK = null, canalP = '', uPide = 0, viejo = null;
   const yo = () => ({ n: leeG('nombre') || 'DISPLAY ' + DISP.toUpperCase(), g: slug(leeG('grupo')), s: slug(leeG('sede')), et: [...new Set(String(leeG('etiq') || '').split(',').map(slug).filter(Boolean))].slice(0, 8) });
   const canalAct = () => leeG('canal') || (LISTAS && typeof LISTAS.canal === 'string' ? LISTAS.canal : '');
-  const estadoDe = () => { const y = yo(); return { n: y.n, g: y.g, s: y.s, et: y.et, l: ID, ln: cfg.nombre, f: cfg.formato, md: cfg.medida ? cfg.medida.w + '×' + cfg.medida.h : '', w: innerWidth, h: innerHeight, r: rot, v: VERSION, off: offR ? 2 : enHorario() && !offA ? 0 : 1, i: actual.ads || actual.feed || '', es: !actual.ads && escAct && ESC() ? String(escAct.id || '').slice(0, 40) : '', p: ORIGEN ? 1 : 0, c: CASA, e: EMR ? (EMR.sc ? 2 : 1) : 0, ei: EMR ? emId(EMR) : '', dv: VIVOL ? +VIVOL.t || 0 : 0, mf: faltan(), t: Date.now() }; };   // v1.23 · dv: qué envío de listas tiene; mf: imágenes que aún no le han llegado
+  const estadoDe = () => { const y = yo(); return { n: y.n, g: y.g, s: y.s, et: y.et, l: ID, ln: cfg.nombre, f: cfg.formato, md: cfg.medida ? cfg.medida.w + '×' + cfg.medida.h : '', w: innerWidth, h: innerHeight, r: rot, v: VERSION, off: offR ? 2 : enHorario() && !offA ? 0 : 1, i: actual.ads || actual.feed || '', es: !actual.ads && escAct && ESC() ? String(escAct.id || '').slice(0, 40) : '', p: ORIGEN ? 1 : 0, c: CASA, e: EMR ? (EMR.sc ? 2 : 1) : 0, ei: EMR ? emId(EMR) : '', dv: VIVOL ? +VIVOL.t || 0 : 0, mf: faltan(), sa: window.ADSALUD && !PREV ? window.ADSALUD.mide() : undefined, t: Date.now() }; };   // v1.23 · dv: qué envío de listas tiene; mf: imágenes que aún no le han llegado
   function estado() { if (!dir || !cfg) return; dir.pub('estado/' + DISP, estadoDe(), true); }
   function menu() { if (!dirP || !LISTAS) return; const pl = LISTAS.playlists || {}; dirP.pub('menu/' + DISP, { n: leeG('nombre') || cfg.nombre, l: ID, listas: Object.keys(pl).filter(k => pl[k] && pl[k].publico).slice(0, 24).map(k => ({ id: k, n: String(pl[k].nombre || k.toUpperCase()).slice(0, 40) })), t: Date.now() }, true); }
   function ir(id, porAgenda, hasta) { id = String(id || '').toLowerCase().replace(/[^a-z0-9_-]/g, ''); if (PREV || !id || !LISTAS || !LISTAS.playlists || !LISTAS.playlists[id]) return false; if (hasta) guardaG('tk', JSON.stringify({ id, h: hasta })); if (id === ID) { if (hasta) TK = hasta; return false; }
@@ -354,6 +354,7 @@
     else if (o.t === 'cinta') { cintaR = String(o.x || '').slice(0, 600); cintaH = cintaR && +o.hasta > Date.now() ? +o.hasta : 0; if (!PREV) { guardaG('cinta', cintaR); guardaG('cinta-h', cintaH ? String(cintaH) : ''); } cinta(); margenes(); }
     else if (o.t === 'apaga') { offR = !!o.v; if (!PREV) guardaG('off', offR ? '1' : ''); gen++; estado(); }
     else if (o.t === 'recarga') { if (!PREV) location.reload(); }
+    else if (o.t === 'noche') { if (!PREV && window.ADSALUD) { window.ADSALUD.fijaNoche(!!o.v); estado(); } }   // v1.74 · recarga nocturna a las 5:00, opcional
     else if (o.t === 'giro') gira(o.v);
     else if (o.t === 'ident') { const y = yo(); alerta(y.n + '\n' + DISP.toUpperCase() + (y.g ? ' · ' + y.g : '') + (y.s ? ' · ' + y.s : ''), 8, 'azul'); }
     else if (o.t === 'pon' && !PREV) { [['n', 'nombre'], ['g', 'grupo'], ['s', 'sede'], ['et', 'etiq']].forEach(([a, k]) => { if (typeof o[a] === 'string') guardaG(k, o[a].trim().slice(0, k === 'etiq' ? 120 : 32)); }); enlaza(); estado(); menu(); } }
@@ -471,8 +472,9 @@
       if (!PREV && cfg.redirige && /^https:\/\//i.test(cfg.redirige)) location.replace(cfg.redirige); }, PREV ? 3600000 : 300000);   // cada 5 minutos mira si hay contenido o ajustes nuevos
     if (!PREV) {
       setInterval(() => { if (document.body.classList.contains('con-panel') && Date.now() - tPanel > 90000) cierra();
-        const lim = Math.max(180000, (cfg.segundos + cfg.segundosAnuncio + cfg.fundido.segundos) * 6000); if (Date.now() - ultimo > lim && navigator.onLine !== false) location.reload(); }, 15000);                 // si algo se atasca, se recupera solo
-      setInterval(estado, 20000); agenda(); setInterval(agenda, 30000); setInterval(() => { if (cintaH && Date.now() > cintaH) { cintaR = ''; cintaH = 0; guardaG('cinta', ''); guardaG('cinta-h', ''); cinta(); margenes(); } if (cfg && diaA && hoyISO() !== diaA) aplica(); else if (cfg) { const np = calPool(); if (JSON.stringify(np) !== JSON.stringify(pool)) pool = np; } }, 60000);   /* v1.23 · y cada minuto, los que tienen horas */ /* v1.15 · a medianoche entran y salen los carteles con fecha */ setInterval(() => { if (cfg && cfg.cinta.activo && cfg.cinta.rss) rss(); }, 600000);
+        const lim = Math.max(180000, (cfg.segundos + cfg.segundosAnuncio + cfg.fundido.segundos) * 6000); if (Date.now() - ultimo > lim && navigator.onLine !== false) location.reload();
+        if (window.ADSALUD && window.ADSALUD.tocaRecargar(!!EMR)) location.reload(); }, 15000);   /* v1.74 · y la recarga nocturna, si el gestor la activó */                 // si algo se atasca, se recupera solo
+      if (window.ADSALUD) window.ADSALUD.inicia(); setInterval(estado, 20000); agenda(); setInterval(agenda, 30000); setInterval(() => { if (cintaH && Date.now() > cintaH) { cintaR = ''; cintaH = 0; guardaG('cinta', ''); guardaG('cinta-h', ''); cinta(); margenes(); } if (cfg && diaA && hoyISO() !== diaA) aplica(); else if (cfg) { const np = calPool(); if (JSON.stringify(np) !== JSON.stringify(pool)) pool = np; } }, 60000);   /* v1.23 · y cada minuto, los que tienen horas */ /* v1.15 · a medianoche entran y salen los carteles con fecha */ setInterval(() => { if (cfg && cfg.cinta.activo && cfg.cinta.rss) rss(); }, 600000);
       const despierta = () => { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} }; despierta(); document.addEventListener('visibilitychange', () => { if (!document.hidden) despierta(); });
     }
   })();
